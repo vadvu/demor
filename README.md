@@ -3,6 +3,10 @@
 
 # demor
 
+[![CRAN status](https://www.r-pkg.org/badges/version/demor)](https://CRAN.R-project.org/package=demor)
+[![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/demor)](https://CRAN.R-project.org/package=demor)
+[![CRAN downloads last month](https://cranlogs.r-pkg.org/badges/last-month/demor)](https://CRAN.R-project.org/package=demor)
+
 The goal of `demor` is to provide you with:  
 1. the most basic functions for demographic analysis  
 2. some data
@@ -16,11 +20,17 @@ calculating years of life lost, and more.
 
 ### Installation
 
+You can install the released version of `demor` from CRAN with:
+
+``` r
+install.packages("demor")
+```
+
 You can install the development version of `demor` from GitHub with:
 
 ``` r
-# install.packages("devtools")
-devtools::install_github("vadvu/demor")
+# install.packages("remotes")
+remotes::install_github("vadvu/demor")
 ```
 
 ### Tutorial
@@ -58,4 +68,3 @@ bug fixes, etc.), please, feel free to contact me via email:
 This package is developed with support by the Russian Science Foundation (Project No 24-18-00650). 
 
 Этот пакет подготовлен при поддержке Российского научного фонда (проект №24-18-00650).
-
