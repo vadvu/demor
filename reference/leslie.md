@@ -35,8 +35,9 @@ leslie(mx, fx, age.mx, age.fx, srb = 100/205, fin = TRUE, ...)
 - fin:
 
   Logical. Should the survival rate for the last age-group be nonzero?
-  By default it is `FALSE`, so the last survival rate is 0 as in
-  classical model. Otherwise, it is \\T\_{x}/T\_{x-1}\\.
+  By default it is `TRUE`, so the last survival rate is
+  \\T\_{x}/T\_{x-1}\\. If `FALSE`, the last survival rate is 0 as in the
+  classical model.
 
 - ...:
 

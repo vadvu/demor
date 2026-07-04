@@ -269,7 +269,7 @@ mx <- dbm.1[dbm.1$code==1100 & dbm.1$territory=="t" & dbm.1$sex=="f" & dbm.1$yea
 res = edagger(age = 0:100, mx = mx, sex = "f")
 res[c(1, 26, 51, 76)]
 #>         0        25        50        75 
-#> 12.719536 10.968361  9.137110  5.201578
+#> 12.720722 10.969612  9.138518  5.204342
 ```
 
 Hence, $`e_0^{\dagger}`$ for Russian female population in 1995 is 12.72.
@@ -653,12 +653,42 @@ brass_2010[[2]] %>%
 
 ![](demor_files/figure-html/unnamed-chunk-21-1.png)
 
+The Gompertz model does not require standard mortality rates, but uses
+the following linear formula:
+
+``` math
+\ln(m_x) = c + b\times age
+```
+To extrapolate mortality at older ages, we first estimate the model
+using adult closed age intervals. In the 5-year RosBris data, the last
+observed age group is open-ended (`85+`), so we should not append new
+age groups after it. Instead, we replace this open-ended interval with a
+modeled old-age schedule:
+
 ``` r
 
-model1 <- mort.approx(mx = rus2010$mx[-c(1:6)], age = rus2010$age[-c(1:6)], model = "Gompertz")
+adult <- rus2010[rus2010$age >= 40 & rus2010$age < 85,]
+
+model1 <- mort.approx(mx = adult$mx, age = adult$age, model = "Gompertz")
 ```
 
-![](demor_files/figure-html/unnamed-chunk-23-1.png)
+After that we extrapolate `mx` using
+[`predict()`](https://rdrr.io/r/stats/predict.html) for the fitted
+linear model stored in `model1$model`. The last value is used as the
+terminal open age group (`100+`) in the life table:
+
+``` r
+
+age_extrapolate = c(85, 90, 95, 100)
+mx_extrapolate = exp(predict(model1$model, newdata = data.frame(age = age_extrapolate)))
+
+mx_final = c(rus2010$mx[rus2010$age < 85], mx_extrapolate)
+age_final = c(rus2010$age[rus2010$age < 85], age_extrapolate)
+```
+
+The plot below shows the extrapolation:
+
+![](demor_files/figure-html/unnamed-chunk-24-1.png)
 
 ## Fertility
 
@@ -708,7 +738,7 @@ dbf %>%
   scale_x_continuous(breaks = seq(15, 55, 5))
 ```
 
-![](demor_files/figure-html/unnamed-chunk-26-1.png)
+![](demor_files/figure-html/unnamed-chunk-27-1.png)
 
 ### TFR
 
@@ -768,7 +798,7 @@ tatfr(past_fx = past_fx, present_fx = present_fx, post_fx = post_fx, age = seq(1
 #> [1] 0.799570 0.567745 0.156110 0.039510 0.021250
 ```
 
-![](demor_files/figure-html/unnamed-chunk-29-1.png)
+![](demor_files/figure-html/unnamed-chunk-30-1.png)
 
 ### MAC
 
@@ -792,7 +822,16 @@ mac(
 In `demor` there is a function `fert.approx` for modeling ASFR. Now
 “Hadwiger”, “Gamma”, “Beta” and “Brass” are supported (see Peristera and
 Kostaki ([2007](#ref-peristera2007modeling)) for more details on the
-functions).
+functions). The function estimates the selected schedule by least
+squares using [`optim()`](https://rdrr.io/r/stats/optim.html), with
+bounded deterministic restarts and a fallback optimizer to improve
+numerical stability.
+
+The fitted object now has class `fert.approx`, so it can be used with
+the standard [`predict()`](https://rdrr.io/r/stats/predict.html)
+generic. By default, uncertainty estimates are calculated with
+asymptotic standard errors (`se.method = "asymptotic"`), while bootstrap
+intervals are still available with `se.method = "bootstrap"`.
 
 Hadwiger model (optimal choice with balance of simplicity and accuracy)
 is as follows:
@@ -802,28 +841,28 @@ f(age) = \frac{ab}{c} (\frac{c}{age})^{3/2} exp[-b^2(\frac{c}{age}+\frac{age}{c}
 ```
 where $`a,b,c`$ - parameters.
 
-Gamma model (sophisticated and accurate, but not really sustainable due
-to convergence issues) is as follows:
+Gamma model (flexible and usually accurate, though numerically more
+demanding than Hadwiger) is as follows:
 ``` math
 f(age) = \frac{R}{\Gamma(b)c^b}(age-d)^{b-1} exp[-(\frac{age-d}{c})]
 ```
 where $`R,b,c,d`$ - parameters.
 
-Beta model (sophisticated and even more accurate than Gamma, but not
-really sustainable due to convergence issues) is as follows:
+Beta model (the most flexible of the four, but also the most numerically
+demanding) is as follows:
 ``` math
-f(age) = \frac{R}{B(A,C)}(\beta - \alpha)^{-(A+C-1)}(age - \alpha)^{(A-1)}(\beta - age)^{(B-1)}
+f(age) = \frac{R}{B(A,B)}(\beta - \alpha)^{-(A+B-1)}(age - \alpha)^{(A-1)}(\beta - age)^{(B-1)}
 ```
 where $`B(.)`$ is a beta function, $`R, \beta, \alpha`$ - parameters and
 ``` math
-C = (\frac{(v-\alpha)(\beta-v)}{\tau^2} -1)\frac{\beta - v}{\beta -\alpha}, \ \ \ A = C\frac{v-\alpha}{\beta - v}
+B = (\frac{(v-\alpha)(\beta-v)}{\tau^2} -1)\frac{\beta - v}{\beta -\alpha}, \ \ \ A = B\frac{v-\alpha}{\beta - v}
 ```
 where $`v, \tau^2`$ - parameters.
 
 Brass model (the simplest and the most inaccurate) is as follows:
 
 ``` math
-f(age) = c(age-d)(d+w-age)
+f(age) = c(age-d)(d+w-age)^2
 ```
 where $`c,d,w`$ - parameters.
 
@@ -845,27 +884,48 @@ approximation_2010[[1]]
 #>        R        b        c        d 
 #> 1.603196 8.517402 2.161279 9.043573 
 #> 
-#> $covmat
-#>               [,1]         [,2]        [,3]         [,4]
-#> [1,]  0.0003740053   0.04256821 -0.00172527  -0.03674715
-#> [2,]  0.0425682138  17.74745269 -1.02086839 -14.75004852
-#> [3,] -0.0017252700  -1.02086839  0.07433520   0.89147816
-#> [4,] -0.0367471497 -14.75004852  0.89147816  12.46481282
-#> 
-#> $prc
-#>     prc.low  prc.high
-#> R  1.571335  1.640508
-#> b  6.463223 20.766897
-#> c  1.403696  2.521113
-#> d -1.606251 11.380609
-#> 
 #> $rmse
 #> [1] 0.00301023
+#> 
+#> $vcov
+#>               R            b             c             d
+#> R  0.0002956865 -0.002462266  0.0006173907  0.0006314576
+#> b -0.0024622663  1.671916347 -0.2391146250 -1.6970623036
+#> c  0.0006173907 -0.239114625  0.0349119355  0.2376832032
+#> d  0.0006314576 -1.697062304  0.2376832032  1.7629427900
+#> 
+#> $prc
+#>    prc.low  prc.high
+#> R 1.568355  1.638038
+#> b 5.897483 11.137322
+#> c 1.782691  2.539868
+#> d 6.353279 11.733867
+#> 
+#> $se.method
+#> [1] "asymptotic"
+#> 
+#> $alpha
+#> [1] 0.05
 ```
 
-Lets plot the modeled and observed ASFR with bootstrapped 95% CI. One
-can see that model perfectly approximates real ASFR from 15 to 40 ages,
-while after the fit is not really good.
+Predictions can be obtained for the observed ages or for a finer age
+grid:
+
+``` r
+
+head(predict(approximation_2010, age = 15:49, interval = TRUE))
+#>   age    fx.model          se    prc.low    prc.high
+#> 1  15 0.006609564 0.001252739 0.00415424 0.009064888
+#> 2  16 0.013363049 0.001463134 0.01049536 0.016230739
+#> 3  17 0.023092252 0.001471437 0.02020829 0.025976216
+#> 4  18 0.035403249 0.001362440 0.03273292 0.038073581
+#> 5  19 0.049392983 0.001273034 0.04689788 0.051888083
+#> 6  20 0.063853705 0.001270978 0.06136263 0.066344776
+```
+
+Lets plot the modeled and observed ASFR with 95% CI. One can see that
+model perfectly approximates real ASFR from 15 to 40 ages, while after
+the fit is not really good.
 
 ``` r
 
@@ -880,13 +940,13 @@ ggplot(data = data, aes(x = age))+
   theme_linedraw()
 ```
 
-![](demor_files/figure-html/unnamed-chunk-32-1.png)
+![](demor_files/figure-html/unnamed-chunk-34-1.png)
 
 Lets now do the same procedure but with Hadwiger function:
 
 ``` r
 
-data = fert.approx(fx = rus2010f$fx, age = 15:55, model = "Hadwiger", se = T, bn = 100)[[2]]
+data = fert.approx(fx = rus2010f$fx, age = 15:55, model = "Hadwiger", se = T, se.method = "bootstrap", bn = 100)[[2]]
 ggplot(data = data, aes(x = age))+
   geom_point(aes(y = fx, color = "Observed fx"))+
   geom_line(aes(y = fx.model, color = "fx from Hadwiger model"), linewidth = 1)+
@@ -897,7 +957,7 @@ ggplot(data = data, aes(x = age))+
   theme_linedraw()
 ```
 
-![](demor_files/figure-html/unnamed-chunk-33-1.png)
+![](demor_files/figure-html/unnamed-chunk-35-1.png)
 
 Lets now do the same procedure but with Brass function:
 
@@ -914,7 +974,7 @@ ggplot(data = data, aes(x = age))+
   theme_linedraw()
 ```
 
-![](demor_files/figure-html/unnamed-chunk-34-1.png)
+![](demor_files/figure-html/unnamed-chunk-36-1.png)
 
 Lets now do the same procedure but with Beta function:
 
@@ -931,7 +991,7 @@ ggplot(data = data, aes(x = age))+
   theme_linedraw()
 ```
 
-![](demor_files/figure-html/unnamed-chunk-35-1.png)
+![](demor_files/figure-html/unnamed-chunk-37-1.png)
 
 ## Projections
 
@@ -1000,12 +1060,12 @@ leecart_forecast$ex0 %>%
   labs(x="Year", y = "Male's LE at birth", colour = "Data:")
 ```
 
-![](demor_files/figure-html/unnamed-chunk-38-1.png)
+![](demor_files/figure-html/unnamed-chunk-40-1.png)
 
 The comparison between different methods of Lee-Carter model adjustment
 is presented below.
 
-![](demor_files/figure-html/unnamed-chunk-39-1.png)
+![](demor_files/figure-html/unnamed-chunk-41-1.png)
 
 ### Leslie matrix & Cohort-component model
 
@@ -1081,7 +1141,7 @@ by assuming that it is $`T_x/T_{x-1}`$ and then the $`e_x`$ from life
 table and Leslie matrix will be identical (in `leslie` one can write
 `fin = TRUE` to get this; by default, it is `FALSE` as in this example).
 
-![](demor_files/figure-html/unnamed-chunk-42-1.png)
+![](demor_files/figure-html/unnamed-chunk-44-1.png)
 
 Also from $`\pmb L`$ one can compute stable population properties:
 stable age distribution, asymptotic growth rate, etc. For more details,
@@ -1103,7 +1163,7 @@ names(lesanal)
 ```
 
 The graph below compares observable and stable age distributions from
-`summary(les)` ![](demor_files/figure-html/unnamed-chunk-44-1.png)
+`summary(les)` ![](demor_files/figure-html/unnamed-chunk-46-1.png)
 
 Finally, one of the most important implications of Leslie matrix is the
 demographic projection in a concise and efficient matrix form.
@@ -1170,7 +1230,7 @@ plot(2022:2100, colSums(Nt)/1e6, type = "l",
      xlab = "year", ylab = "Female Population (mln)")
 ```
 
-![](demor_files/figure-html/unnamed-chunk-46-1.png)
+![](demor_files/figure-html/unnamed-chunk-48-1.png)
 
 ``` r
 
@@ -1193,7 +1253,7 @@ Nt %>%
   labs(x = "age", y = "Age structure (%)", color = "Year:", linetype = "")
 ```
 
-![](demor_files/figure-html/unnamed-chunk-47-1.png)
+![](demor_files/figure-html/unnamed-chunk-49-1.png)
 
 ## Other functions
 
@@ -1214,7 +1274,7 @@ plot_pyr(
   age = dbm[dbm$year==2022 & dbm$code==1100 & dbm$territory=="t" & dbm$sex=="f",]$age)
 ```
 
-![](demor_files/figure-html/unnamed-chunk-48-1.png)
+![](demor_files/figure-html/unnamed-chunk-50-1.png)
 
 Also one can redesigned plot using
 [ggplot2](https://github.com/tidyverse/ggplot2) commands. Also one can
@@ -1242,7 +1302,7 @@ plot +
   theme_minimal()
 ```
 
-![](demor_files/figure-html/unnamed-chunk-49-1.png)
+![](demor_files/figure-html/unnamed-chunk-51-1.png)
 
 ### Median age
 

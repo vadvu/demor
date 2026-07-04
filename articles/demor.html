@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">demor</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Get started with `demor`</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/vadvu/demor/blob/v1.0.10/vignettes/articles/demor.Rmd" class="external-link"><code>vignettes/articles/demor.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/vadvu/demor/blob/v1.0.11/vignettes/articles/demor.Rmd" class="external-link"><code>vignettes/articles/demor.Rmd</code></a></small>
       <div class="d-none name"><code>demor.Rmd</code></div>
     </div>
 
@@ -364,7 +364,7 @@ calculation “e-dagger” for age
 <span><span class="va">res</span> <span class="op">=</span> <span class="fu"><a href="../reference/edagger.html">edagger</a></span><span class="op">(</span>age <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">100</span>, mx <span class="op">=</span> <span class="va">mx</span>, sex <span class="op">=</span> <span class="st">"f"</span><span class="op">)</span></span>
 <span><span class="va">res</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">26</span>, <span class="fl">51</span>, <span class="fl">76</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;         0        25        50        75 </span></span>
-<span><span class="co">#&gt; 12.719536 10.968361  9.137110  5.201578</span></span></code></pre></div>
+<span><span class="co">#&gt; 12.720722 10.969612  9.138518  5.204342</span></span></code></pre></div>
 <p>Hence,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>e</mi><mn>0</mn><mo>†</mo></msubsup><annotation encoding="application/x-tex">e_0^{\dagger}</annotation></semantics></math>
 for Russian female population in 1995 is 12.72. From
@@ -711,9 +711,32 @@ as standard mortality.</p>
 <span>  <span class="fu">scale_color_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"blue"</span>, <span class="st">"red"</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Age"</span>, y <span class="op">=</span> <span class="st">"ln mx"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="demor_files/figure-html/unnamed-chunk-21-1.png" class="r-plt" alt="" width="700"></p>
+<p>The Gompertz model does not require standard mortality rates, but
+uses the following linear formula:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>m</mi><mi>x</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>c</mi><mo>+</mo><mi>b</mi><mo>×</mo><mi>a</mi><mi>g</mi><mi>e</mi></mrow><annotation encoding="application/x-tex">
+\ln(m_x) = c + b\times age
+</annotation></semantics></math> To extrapolate mortality at older ages,
+we first estimate the model using adult closed age intervals. In the
+5-year RosBris data, the last observed age group is open-ended
+(<code>85+</code>), so we should not append new age groups after it.
+Instead, we replace this open-ended interval with a modeled old-age
+schedule:</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">model1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mort.approx.html">mort.approx</a></span><span class="op">(</span>mx <span class="op">=</span> <span class="va">rus2010</span><span class="op">$</span><span class="va">mx</span><span class="op">[</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">]</span>, age <span class="op">=</span> <span class="va">rus2010</span><span class="op">$</span><span class="va">age</span><span class="op">[</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">]</span>, model <span class="op">=</span> <span class="st">"Gompertz"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-23-1.png" class="r-plt" alt="" width="700"></p>
+<code class="sourceCode R"><span><span class="va">adult</span> <span class="op">&lt;-</span> <span class="va">rus2010</span><span class="op">[</span><span class="va">rus2010</span><span class="op">$</span><span class="va">age</span> <span class="op">&gt;=</span> <span class="fl">40</span> <span class="op">&amp;</span> <span class="va">rus2010</span><span class="op">$</span><span class="va">age</span> <span class="op">&lt;</span> <span class="fl">85</span>,<span class="op">]</span></span>
+<span></span>
+<span><span class="va">model1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mort.approx.html">mort.approx</a></span><span class="op">(</span>mx <span class="op">=</span> <span class="va">adult</span><span class="op">$</span><span class="va">mx</span>, age <span class="op">=</span> <span class="va">adult</span><span class="op">$</span><span class="va">age</span>, model <span class="op">=</span> <span class="st">"Gompertz"</span><span class="op">)</span></span></code></pre></div>
+<p>After that we extrapolate <code>mx</code> using
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> for the fitted linear model stored in
+<code>model1$model</code>. The last value is used as the terminal open
+age group (<code>100+</code>) in the life table:</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">age_extrapolate</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">85</span>, <span class="fl">90</span>, <span class="fl">95</span>, <span class="fl">100</span><span class="op">)</span></span>
+<span><span class="va">mx_extrapolate</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">model1</span><span class="op">$</span><span class="va">model</span>, newdata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>age <span class="op">=</span> <span class="va">age_extrapolate</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">mx_final</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">rus2010</span><span class="op">$</span><span class="va">mx</span><span class="op">[</span><span class="va">rus2010</span><span class="op">$</span><span class="va">age</span> <span class="op">&lt;</span> <span class="fl">85</span><span class="op">]</span>, <span class="va">mx_extrapolate</span><span class="op">)</span></span>
+<span><span class="va">age_final</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">rus2010</span><span class="op">$</span><span class="va">age</span><span class="op">[</span><span class="va">rus2010</span><span class="op">$</span><span class="va">age</span> <span class="op">&lt;</span> <span class="fl">85</span><span class="op">]</span>, <span class="va">age_extrapolate</span><span class="op">)</span></span></code></pre></div>
+<p>The plot below shows the extrapolation:</p>
+<p><img src="demor_files/figure-html/unnamed-chunk-24-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 </div>
 <div class="section level2">
@@ -727,10 +750,10 @@ Russian Fertility and Mortality database</span>”</span> (<a href="#ref-rosbris
 <em>fertility data</em> (asFR or
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>x</mi></msub><annotation encoding="application/x-tex">f_x</annotation></semantics></math>)
 using <code><a href="../reference/get_rosbris.html">get_rosbris()</a></code>:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dbf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_rosbris.html">get_rosbris</a></span><span class="op">(</span><span class="st">"fertility_1"</span><span class="op">)</span></span></code></pre></div>
 <p>For the example Russia-2010 is as follows</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rus2010f</span> <span class="op">&lt;-</span> <span class="va">dbf</span><span class="op">[</span><span class="va">dbf</span><span class="op">$</span><span class="va">year</span><span class="op">==</span><span class="fl">2010</span> <span class="op">&amp;</span> <span class="va">dbf</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbf</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span>,<span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">rus2010f</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       year code territory age       fx       N       Bx</span></span>
@@ -748,14 +771,14 @@ using <code><a href="../reference/get_rosbris.html">get_rosbris()</a></code>:</p
 <span><span class="co">#&gt; 16159 Российская Федерация (без Крыма)</span></span>
 <span><span class="co">#&gt; 16160 Российская Федерация (без Крыма)</span></span></code></pre></div>
 <p>One can plot the fertility structure:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dbf</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">code</span> <span class="op">==</span> <span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">territory</span> <span class="op">==</span> <span class="st">"t"</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">age</span>, y <span class="op">=</span> <span class="va">fx</span>, group <span class="op">=</span> <span class="va">year</span>, color <span class="op">=</span> <span class="va">year</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span> <span class="fu">theme_bw</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_color_gradient</span><span class="op">(</span>low <span class="op">=</span> <span class="st">"red"</span>, high <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_x_continuous</span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">55</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-26-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-27-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 <div class="section level3">
 <h3 id="tfr">TFR<a class="anchor" aria-label="anchor" href="#tfr"></a>
@@ -771,7 +794,7 @@ whereby using
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>f</mi><mi>x</mi><mi>p</mi></msubsup><annotation encoding="application/x-tex">f_x^p</annotation></semantics></math>
 instead of overall
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>x</mi></msub><annotation encoding="application/x-tex">f_x</annotation></semantics></math>.</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tfr.html">tfr</a></span><span class="op">(</span></span>
 <span>  <span class="co">#asFR</span></span>
 <span>  <span class="va">rus2010f</span><span class="op">$</span><span class="va">fx</span>,</span>
@@ -790,7 +813,7 @@ economic trends” <span class="citation">(<a href="#ref-sobotka2010misleading">
 639</a>)</span>. One correction to usual TFR is a tempo (meaning
 fertility schedule) adjusted TFR, TFR’, proposed by <span class="citation">Bongaarts and Feeney (<a href="#ref-bongaarts_tfr1">1998</a>)</span> (see also <span class="citation">Bongaarts and Feeney (<a href="#ref-bongaarts_tfr2">2000</a>)</span>). To calculate it, one can
 use <code>tatfr</code> function:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dbf5all</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_rosbris.html">get_rosbris</a></span><span class="op">(</span><span class="st">"fertility_5"</span><span class="op">)</span></span>
 <span><span class="va">dbf5</span> <span class="op">&lt;-</span> <span class="va">dbf5all</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">code</span> <span class="op">==</span> <span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">year</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fl">2009</span><span class="op">:</span><span class="fl">2011</span> <span class="op">&amp;</span> <span class="va">territory</span> <span class="op">==</span> <span class="st">"t"</span><span class="op">)</span></span>
 <span></span>
@@ -810,7 +833,7 @@ use <code>tatfr</code> function:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $tfr_i</span></span>
 <span><span class="co">#&gt; [1] 0.799570 0.567745 0.156110 0.039510 0.021250</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-29-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-30-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 <div class="section level3">
 <h3 id="mac">MAC<a class="anchor" aria-label="anchor" href="#mac"></a>
@@ -822,7 +845,7 @@ childbearing by parity whereby using
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>f</mi><mi>x</mi><mi>p</mi></msubsup><annotation encoding="application/x-tex">f_x^p</annotation></semantics></math>
 instead of overall
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>x</mi></msub><annotation encoding="application/x-tex">f_x</annotation></semantics></math>.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mac.html">mac</a></span><span class="op">(</span></span>
 <span>  <span class="co">#asFR</span></span>
 <span>  <span class="va">rus2010f</span><span class="op">$</span><span class="va">fx</span>,</span>
@@ -837,33 +860,40 @@ instead of overall
 <p>In <code>demor</code> there is a function <code>fert.approx</code>
 for modeling ASFR. Now “Hadwiger”, “Gamma”, “Beta” and “Brass” are
 supported (see <span class="citation">Peristera and Kostaki (<a href="#ref-peristera2007modeling">2007</a>)</span> for more details on
-the functions).</p>
+the functions). The function estimates the selected schedule by least
+squares using <code><a href="https://rdrr.io/r/stats/optim.html" class="external-link">optim()</a></code>, with bounded deterministic restarts
+and a fallback optimizer to improve numerical stability.</p>
+<p>The fitted object now has class <code>fert.approx</code>, so it can
+be used with the standard <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> generic. By default,
+uncertainty estimates are calculated with asymptotic standard errors
+(<code>se.method = "asymptotic"</code>), while bootstrap intervals are
+still available with <code>se.method = "bootstrap"</code>.</p>
 <p>Hadwiger model (optimal choice with balance of simplicity and
 accuracy) is as follows:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>g</mi><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mi>a</mi><mi>b</mi></mrow><mi>c</mi></mfrac><mo stretchy="false" form="prefix">(</mo><mfrac><mi>c</mi><mrow><mi>a</mi><mi>g</mi><mi>e</mi></mrow></mfrac><msup><mo stretchy="false" form="postfix">)</mo><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msup><mi>e</mi><mi>x</mi><mi>p</mi><mo stretchy="false" form="prefix">[</mo><mi>−</mi><msup><mi>b</mi><mn>2</mn></msup><mo stretchy="false" form="prefix">(</mo><mfrac><mi>c</mi><mrow><mi>a</mi><mi>g</mi><mi>e</mi></mrow></mfrac><mo>+</mo><mfrac><mrow><mi>a</mi><mi>g</mi><mi>e</mi></mrow><mi>c</mi></mfrac><mo>−</mo><mn>2</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">f(age) = \frac{ab}{c} (\frac{c}{age})^{3/2} exp[-b^2(\frac{c}{age}+\frac{age}{c}-2)]</annotation></semantics></math>
 where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">a,b,c</annotation></semantics></math>
 - parameters.</p>
-<p>Gamma model (sophisticated and accurate, but not really sustainable
-due to convergence issues) is as follows:
+<p>Gamma model (flexible and usually accurate, though numerically more
+demanding than Hadwiger) is as follows:
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>g</mi><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mi>R</mi><mrow><mi mathvariant="normal">Γ</mi><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><msup><mi>c</mi><mi>b</mi></msup></mrow></mfrac><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>g</mi><mi>e</mi><mo>−</mo><mi>d</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>b</mi><mo>−</mo><mn>1</mn></mrow></msup><mi>e</mi><mi>x</mi><mi>p</mi><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mfrac><mrow><mi>a</mi><mi>g</mi><mi>e</mi><mo>−</mo><mi>d</mi></mrow><mi>c</mi></mfrac><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">f(age) = \frac{R}{\Gamma(b)c^b}(age-d)^{b-1} exp[-(\frac{age-d}{c})]</annotation></semantics></math>
 where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo>,</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">R,b,c,d</annotation></semantics></math>
 - parameters.</p>
-<p>Beta model (sophisticated and even more accurate than Gamma, but not
-really sustainable due to convergence issues) is as follows:
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>g</mi><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mi>R</mi><mrow><mi>B</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>C</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>−</mo><mi>α</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>+</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>g</mi><mi>e</mi><mo>−</mo><mi>α</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>−</mo><mi>a</mi><mi>g</mi><mi>e</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">f(age) = \frac{R}{B(A,C)}(\beta - \alpha)^{-(A+C-1)}(age - \alpha)^{(A-1)}(\beta - age)^{(B-1)}</annotation></semantics></math>
+<p>Beta model (the most flexible of the four, but also the most
+numerically demanding) is as follows:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>g</mi><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mi>R</mi><mrow><mi>B</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>−</mo><mi>α</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mi>−</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>+</mo><mi>B</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>g</mi><mi>e</mi><mo>−</mo><mi>α</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>−</mo><mi>a</mi><mi>g</mi><mi>e</mi><msup><mo stretchy="false" form="postfix">)</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>B</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msup></mrow><annotation encoding="application/x-tex">f(age) = \frac{R}{B(A,B)}(\beta - \alpha)^{-(A+B-1)}(age - \alpha)^{(A-1)}(\beta - age)^{(B-1)}</annotation></semantics></math>
 where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo stretchy="false" form="prefix">(</mo><mi>.</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">B(.)</annotation></semantics></math>
 is a beta function,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>,</mo><mi>β</mi><mo>,</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">R, \beta, \alpha</annotation></semantics></math>
 - parameters and
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>−</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><msup><mi>τ</mi><mn>2</mn></msup></mfrac><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mfrac><mrow><mi>β</mi><mo>−</mo><mi>v</mi></mrow><mrow><mi>β</mi><mo>−</mo><mi>α</mi></mrow></mfrac><mo>,</mo><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mi>A</mi><mo>=</mo><mi>C</mi><mfrac><mrow><mi>v</mi><mo>−</mo><mi>α</mi></mrow><mrow><mi>β</mi><mo>−</mo><mi>v</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">C = (\frac{(v-\alpha)(\beta-v)}{\tau^2} -1)\frac{\beta - v}{\beta -\alpha}, \ \ \ A = C\frac{v-\alpha}{\beta - v}</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mfrac><mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>β</mi><mo>−</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><msup><mi>τ</mi><mn>2</mn></msup></mfrac><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mfrac><mrow><mi>β</mi><mo>−</mo><mi>v</mi></mrow><mrow><mi>β</mi><mo>−</mo><mi>α</mi></mrow></mfrac><mo>,</mo><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mspace width="0.222em"></mspace><mi>A</mi><mo>=</mo><mi>B</mi><mfrac><mrow><mi>v</mi><mo>−</mo><mi>α</mi></mrow><mrow><mi>β</mi><mo>−</mo><mi>v</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">B = (\frac{(v-\alpha)(\beta-v)}{\tau^2} -1)\frac{\beta - v}{\beta -\alpha}, \ \ \ A = B\frac{v-\alpha}{\beta - v}</annotation></semantics></math>
 where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>,</mo><msup><mi>τ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">v, \tau^2</annotation></semantics></math>
 - parameters.</p>
 <p>Brass model (the simplest and the most inaccurate) is as follows:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>g</mi><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>g</mi><mi>e</mi><mo>−</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo>+</mo><mi>w</mi><mo>−</mo><mi>a</mi><mi>g</mi><mi>e</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f(age) = c(age-d)(d+w-age)</annotation></semantics></math>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>g</mi><mi>e</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>c</mi><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mi>g</mi><mi>e</mi><mo>−</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo>+</mo><mi>w</mi><mo>−</mo><mi>a</mi><mi>g</mi><mi>e</mi><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">f(age) = c(age-d)(d+w-age)^2</annotation></semantics></math>
 where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>,</mo><mi>d</mi><mo>,</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">c,d,w</annotation></semantics></math>
 - parameters.</p>
@@ -871,7 +901,7 @@ where
 predicted ASFR.</p>
 <p>The example below shows the model that try to approximate ASFR of
 russian women in 2010 using Gamma function.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">approximation_2010</span> <span class="op">=</span> <span class="fu"><a href="../reference/fert.approx.html">fert.approx</a></span><span class="op">(</span>fx <span class="op">=</span> <span class="va">rus2010f</span><span class="op">$</span><span class="va">fx</span>, age <span class="op">=</span> <span class="fl">15</span><span class="op">:</span><span class="fl">55</span>, model <span class="op">=</span> <span class="st">"Gamma"</span>, se <span class="op">=</span> <span class="cn">T</span>, bn <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">approximation_2010</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
@@ -882,26 +912,43 @@ russian women in 2010 using Gamma function.</p>
 <span><span class="co">#&gt;        R        b        c        d </span></span>
 <span><span class="co">#&gt; 1.603196 8.517402 2.161279 9.043573 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $covmat</span></span>
-<span><span class="co">#&gt;               [,1]         [,2]        [,3]         [,4]</span></span>
-<span><span class="co">#&gt; [1,]  0.0003740053   0.04256821 -0.00172527  -0.03674715</span></span>
-<span><span class="co">#&gt; [2,]  0.0425682138  17.74745269 -1.02086839 -14.75004852</span></span>
-<span><span class="co">#&gt; [3,] -0.0017252700  -1.02086839  0.07433520   0.89147816</span></span>
-<span><span class="co">#&gt; [4,] -0.0367471497 -14.75004852  0.89147816  12.46481282</span></span>
+<span><span class="co">#&gt; $rmse</span></span>
+<span><span class="co">#&gt; [1] 0.00301023</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $vcov</span></span>
+<span><span class="co">#&gt;               R            b             c             d</span></span>
+<span><span class="co">#&gt; R  0.0002956865 -0.002462266  0.0006173907  0.0006314576</span></span>
+<span><span class="co">#&gt; b -0.0024622663  1.671916347 -0.2391146250 -1.6970623036</span></span>
+<span><span class="co">#&gt; c  0.0006173907 -0.239114625  0.0349119355  0.2376832032</span></span>
+<span><span class="co">#&gt; d  0.0006314576 -1.697062304  0.2376832032  1.7629427900</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $prc</span></span>
-<span><span class="co">#&gt;     prc.low  prc.high</span></span>
-<span><span class="co">#&gt; R  1.571335  1.640508</span></span>
-<span><span class="co">#&gt; b  6.463223 20.766897</span></span>
-<span><span class="co">#&gt; c  1.403696  2.521113</span></span>
-<span><span class="co">#&gt; d -1.606251 11.380609</span></span>
+<span><span class="co">#&gt;    prc.low  prc.high</span></span>
+<span><span class="co">#&gt; R 1.568355  1.638038</span></span>
+<span><span class="co">#&gt; b 5.897483 11.137322</span></span>
+<span><span class="co">#&gt; c 1.782691  2.539868</span></span>
+<span><span class="co">#&gt; d 6.353279 11.733867</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $rmse</span></span>
-<span><span class="co">#&gt; [1] 0.00301023</span></span></code></pre></div>
-<p>Lets plot the modeled and observed ASFR with bootstrapped 95% CI. One
-can see that model perfectly approximates real ASFR from 15 to 40 ages,
-while after the fit is not really good.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<span><span class="co">#&gt; $se.method</span></span>
+<span><span class="co">#&gt; [1] "asymptotic"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $alpha</span></span>
+<span><span class="co">#&gt; [1] 0.05</span></span></code></pre></div>
+<p>Predictions can be obtained for the observed ages or for a finer age
+grid:</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">approximation_2010</span>, age <span class="op">=</span> <span class="fl">15</span><span class="op">:</span><span class="fl">49</span>, interval <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   age    fx.model          se    prc.low    prc.high</span></span>
+<span><span class="co">#&gt; 1  15 0.006609564 0.001252739 0.00415424 0.009064888</span></span>
+<span><span class="co">#&gt; 2  16 0.013363049 0.001463134 0.01049536 0.016230739</span></span>
+<span><span class="co">#&gt; 3  17 0.023092252 0.001471437 0.02020829 0.025976216</span></span>
+<span><span class="co">#&gt; 4  18 0.035403249 0.001362440 0.03273292 0.038073581</span></span>
+<span><span class="co">#&gt; 5  19 0.049392983 0.001273034 0.04689788 0.051888083</span></span>
+<span><span class="co">#&gt; 6  20 0.063853705 0.001270978 0.06136263 0.066344776</span></span></code></pre></div>
+<p>Lets plot the modeled and observed ASFR with 95% CI. One can see that
+model perfectly approximates real ASFR from 15 to 40 ages, while after
+the fit is not really good.</p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data</span> <span class="op">=</span> <span class="va">approximation_2010</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span>data <span class="op">=</span> <span class="va">data</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">age</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">geom_point</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">fx</span>, color <span class="op">=</span> <span class="st">"Observed fx"</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
@@ -911,10 +958,10 @@ while after the fit is not really good.</p>
 <span>  <span class="fu">scale_color_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"red"</span>, <span class="st">"red"</span>, <span class="st">"black"</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>y <span class="op">=</span> <span class="st">"fx"</span>, x <span class="op">=</span> <span class="st">"Age"</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">theme_linedraw</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-32-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-34-1.png" class="r-plt" alt="" width="700"></p>
 <p>Lets now do the same procedure but with Hadwiger function:</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">data</span> <span class="op">=</span> <span class="fu"><a href="../reference/fert.approx.html">fert.approx</a></span><span class="op">(</span>fx <span class="op">=</span> <span class="va">rus2010f</span><span class="op">$</span><span class="va">fx</span>, age <span class="op">=</span> <span class="fl">15</span><span class="op">:</span><span class="fl">55</span>, model <span class="op">=</span> <span class="st">"Hadwiger"</span>, se <span class="op">=</span> <span class="cn">T</span>, bn <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span></span>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">data</span> <span class="op">=</span> <span class="fu"><a href="../reference/fert.approx.html">fert.approx</a></span><span class="op">(</span>fx <span class="op">=</span> <span class="va">rus2010f</span><span class="op">$</span><span class="va">fx</span>, age <span class="op">=</span> <span class="fl">15</span><span class="op">:</span><span class="fl">55</span>, model <span class="op">=</span> <span class="st">"Hadwiger"</span>, se <span class="op">=</span> <span class="cn">T</span>, se.method <span class="op">=</span> <span class="st">"bootstrap"</span>, bn <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span>data <span class="op">=</span> <span class="va">data</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">age</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">geom_point</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">fx</span>, color <span class="op">=</span> <span class="st">"Observed fx"</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">geom_line</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">fx.model</span>, color <span class="op">=</span> <span class="st">"fx from Hadwiger model"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">+</span></span>
@@ -923,9 +970,9 @@ while after the fit is not really good.</p>
 <span>  <span class="fu">scale_color_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"red"</span>, <span class="st">"red"</span>, <span class="st">"black"</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>y <span class="op">=</span> <span class="st">"fx"</span>, x <span class="op">=</span> <span class="st">"Age"</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">theme_linedraw</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-33-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-35-1.png" class="r-plt" alt="" width="700"></p>
 <p>Lets now do the same procedure but with Brass function:</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data</span> <span class="op">=</span> <span class="fu"><a href="../reference/fert.approx.html">fert.approx</a></span><span class="op">(</span>fx <span class="op">=</span> <span class="va">rus2010f</span><span class="op">$</span><span class="va">fx</span>, age <span class="op">=</span> <span class="fl">15</span><span class="op">:</span><span class="fl">55</span>, model <span class="op">=</span> <span class="st">"Brass"</span>, se <span class="op">=</span> <span class="cn">T</span>, bn <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span>data <span class="op">=</span> <span class="va">data</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">age</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">geom_point</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">fx</span>, color <span class="op">=</span> <span class="st">"Observed fx"</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
@@ -935,9 +982,9 @@ while after the fit is not really good.</p>
 <span>  <span class="fu">scale_color_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"red"</span>, <span class="st">"red"</span>, <span class="st">"black"</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>y <span class="op">=</span> <span class="st">"fx"</span>, x <span class="op">=</span> <span class="st">"Age"</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">theme_linedraw</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-34-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-36-1.png" class="r-plt" alt="" width="700"></p>
 <p>Lets now do the same procedure but with Beta function:</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data</span> <span class="op">=</span> <span class="fu"><a href="../reference/fert.approx.html">fert.approx</a></span><span class="op">(</span>fx <span class="op">=</span> <span class="va">rus2010f</span><span class="op">$</span><span class="va">fx</span>, age <span class="op">=</span> <span class="fl">15</span><span class="op">:</span><span class="fl">55</span>, model <span class="op">=</span> <span class="st">"Beta"</span>, se <span class="op">=</span> <span class="cn">T</span>, bn <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="fu">ggplot</span><span class="op">(</span>data <span class="op">=</span> <span class="va">data</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">age</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">geom_point</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">fx</span>, color <span class="op">=</span> <span class="st">"Observed fx"</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
@@ -947,7 +994,7 @@ while after the fit is not really good.</p>
 <span>  <span class="fu">scale_color_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"red"</span>, <span class="st">"red"</span>, <span class="st">"black"</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>y <span class="op">=</span> <span class="st">"fx"</span>, x <span class="op">=</span> <span class="st">"Age"</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">theme_linedraw</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-35-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-37-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 </div>
 <div class="section level2">
@@ -961,7 +1008,7 @@ that provides users with basic <em>Lee-Carter model</em> (proposed by
 <span class="citation">Lee and Carter (<a href="#ref-leecarter">1992</a>)</span> and that now has a lot of
 extensions, which are partially implemented in the <code>demor</code>,
 see documentation) for mortality forecasting:</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">leecart_forecast</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/leecart.html">leecart</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">dbm.1</span><span class="op">[</span><span class="va">dbm.1</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> </span>
 <span>                                           <span class="va">dbm.1</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> </span>
 <span>                                           <span class="va">dbm.1</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"m"</span> <span class="op">&amp;</span> </span>
@@ -973,7 +1020,7 @@ see documentation) for mortality forecasting:</p>
 <span>                            model <span class="op">=</span> <span class="st">"RWwD"</span>, </span>
 <span>                            ktadj <span class="op">=</span> <span class="st">"none"</span></span>
 <span>                            <span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">leecart_forecast</span><span class="op">$</span><span class="va">ex0</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">year</span> <span class="op">&gt;=</span> <span class="fl">2018</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        year e0.obs e0.hat conf.low conf.high</span></span>
 <span><span class="co">#&gt; x.2018 2018  67.93  68.23       NA        NA</span></span>
@@ -984,7 +1031,7 @@ see documentation) for mortality forecasting:</p>
 <p>One can plot the results using <a href="https://github.com/tidyverse/ggplot2" class="external-link">ggplot2</a> to compare
 predicted data with actual that, however, requires some data
 handling:</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#LE data calculation</span></span>
 <span><span class="kw">for</span><span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">2020</span><span class="op">:</span><span class="fl">2022</span><span class="op">)</span><span class="op">{</span></span>
 <span>  <span class="va">leecart_forecast</span><span class="op">$</span><span class="va">ex0</span><span class="op">[</span><span class="va">leecart_forecast</span><span class="op">$</span><span class="va">ex0</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span><span class="va">i</span>,<span class="op">]</span><span class="op">$</span><span class="va">e0.obs</span> <span class="op">&lt;-</span> </span>
@@ -1007,10 +1054,10 @@ handling:</p>
 <span>  <span class="fu">theme</span><span class="op">(</span>axis.text.x <span class="op">=</span> <span class="fu">element_text</span><span class="op">(</span>angle <span class="op">=</span> <span class="fl">45</span>, vjust <span class="op">=</span> <span class="fl">1</span>, hjust<span class="op">=</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">scale_color_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>, <span class="st">"darkred"</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x<span class="op">=</span><span class="st">"Year"</span>, y <span class="op">=</span> <span class="st">"Male's LE at birth"</span>, colour <span class="op">=</span> <span class="st">"Data:"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-38-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-40-1.png" class="r-plt" alt="" width="700"></p>
 <p>The comparison between different methods of Lee-Carter model
 adjustment is presented below.</p>
-<p><img src="demor_files/figure-html/unnamed-chunk-39-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-41-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 <div class="section level3">
 <h3 id="leslie-matrix-cohort-component-model">Leslie matrix &amp; Cohort-component model<a class="anchor" aria-label="anchor" href="#leslie-matrix-cohort-component-model"></a>
@@ -1026,7 +1073,7 @@ and its tutorial <span class="citation">(<a href="#ref-demogR">Jones
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>x</mi></msub><annotation encoding="application/x-tex">f_x</annotation></semantics></math>
 that is age-specific mortality and fertility rates respectively.</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mx</span> <span class="op">&lt;-</span> <span class="va">dbm.1</span><span class="op">[</span><span class="va">dbm.1</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"f"</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2022</span>,<span class="op">]</span><span class="op">$</span><span class="va">mx</span></span>
 <span><span class="va">fx</span> <span class="op">&lt;-</span> <span class="va">dbf</span><span class="op">[</span><span class="va">dbf</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbf</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbf</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2022</span>,<span class="op">]</span><span class="op">$</span><span class="va">fx</span></span>
 <span></span>
@@ -1072,7 +1119,7 @@ is a column vector of size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 of 1.</p>
 <p>So, in the R it is</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">M</span> <span class="op">&lt;-</span> <span class="va">les</span></span>
 <span><span class="va">M</span><span class="op">[</span><span class="fl">1</span>,<span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span><span class="va">E</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/solve.html" class="external-link">solve</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">M</span><span class="op">)</span><span class="op">)</span><span class="op">-</span><span class="va">M</span><span class="op">)</span></span>
@@ -1099,7 +1146,7 @@ and then the
 from life table and Leslie matrix will be identical (in
 <code>leslie</code> one can write <code>fin = TRUE</code> to get this;
 by default, it is <code>FALSE</code> as in this example).</p>
-<p><img src="demor_files/figure-html/unnamed-chunk-42-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-44-1.png" class="r-plt" alt="" width="700"></p>
 <p>Also from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐋</mi><annotation encoding="application/x-tex">\pmb L</annotation></semantics></math>
 one can compute stable population properties: stable age distribution,
@@ -1112,14 +1159,14 @@ distribution (w), reproductive values (v) and growth parameters
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>):</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lesanal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">les</span><span class="op">)</span></span>
 <span><span class="va">stable_age</span> <span class="op">&lt;-</span> <span class="va">lesanal</span><span class="op">$</span><span class="va">w</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">lesanal</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "lambda" "r"      "w"      "v"</span></span></code></pre></div>
 <p>The graph below compares observable and stable age distributions from
 <code>summary(les)</code>
-<img src="demor_files/figure-html/unnamed-chunk-44-1.png" class="r-plt" alt="" width="700"></p>
+<img src="demor_files/figure-html/unnamed-chunk-46-1.png" class="r-plt" alt="" width="700"></p>
 <p>Finally, one of the most important implications of Leslie matrix is
 the demographic projection in a concise and efficient matrix form.
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐍</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>+</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>𝐋</mi><mo>×</mo><mi>𝐍</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
@@ -1157,7 +1204,7 @@ default it is NULL (closed population model without external migration).
 To produce constant rates model, one need to make matrices with
 identical columns, where each row is an age-specific rate and each
 column in a period.</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">N0</span> <span class="op">&lt;-</span> <span class="va">dbm.1</span><span class="op">[</span><span class="va">dbm.1</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"f"</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2022</span>,<span class="op">]</span><span class="op">$</span><span class="va">N</span></span>
 <span></span>
 <span><span class="va">const.mx</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">mx</span>, each <span class="op">=</span> <span class="fl">79</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">mx</span><span class="op">)</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -1184,11 +1231,11 @@ column in a period.</p>
 <p>And two graphs below show dynamics of total female population (in
 mln) and female population age structure (in %) that converges to stable
 population age structure.</p>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fl">2022</span><span class="op">:</span><span class="fl">2100</span>, <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">Nt</span><span class="op">)</span><span class="op">/</span><span class="fl">1e6</span>, type <span class="op">=</span> <span class="st">"l"</span>, </span>
 <span>     xlab <span class="op">=</span> <span class="st">"year"</span>, ylab <span class="op">=</span> <span class="st">"Female Population (mln)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-46-1.png" class="r-plt" alt="" width="700"></p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<p><img src="demor_files/figure-html/unnamed-chunk-48-1.png" class="r-plt" alt="" width="700"></p>
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Nt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>age <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">100</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> </span>
@@ -1206,7 +1253,7 @@ population age structure.</p>
 <span>  <span class="fu">theme_classic</span><span class="op">(</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">scale_linetype_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longdash"</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"age"</span>, y <span class="op">=</span> <span class="st">"Age structure (%)"</span>, color <span class="op">=</span> <span class="st">"Year:"</span>, linetype <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-47-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-49-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 </div>
 <div class="section level2">
@@ -1218,18 +1265,18 @@ population age structure.</p>
 <p><code>plot_pyr</code> plots population pyramid using <a href="https://github.com/tidyverse/ggplot2" class="external-link">ggplot2</a></p>
 <p>Lets create population pyramid using midyear population from Rosbris
 mortality data. We already have data in <code>dbm</code>.</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="fu"><a href="../reference/plot_pyr.html">plot_pyr</a></span><span class="op">(</span></span>
 <span>  popm <span class="op">=</span> <span class="va">dbm</span><span class="op">[</span><span class="va">dbm</span><span class="op">$</span><span class="va">year</span><span class="op">==</span><span class="fl">2022</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"m"</span>,<span class="op">]</span><span class="op">$</span><span class="va">N</span>,</span>
 <span>  popf <span class="op">=</span> <span class="va">dbm</span><span class="op">[</span><span class="va">dbm</span><span class="op">$</span><span class="va">year</span><span class="op">==</span><span class="fl">2022</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"f"</span>,<span class="op">]</span><span class="op">$</span><span class="va">N</span>, </span>
 <span>  age <span class="op">=</span> <span class="va">dbm</span><span class="op">[</span><span class="va">dbm</span><span class="op">$</span><span class="va">year</span><span class="op">==</span><span class="fl">2022</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"f"</span>,<span class="op">]</span><span class="op">$</span><span class="va">age</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-48-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-50-1.png" class="r-plt" alt="" width="700"></p>
 <p>Also one can redesigned plot using <a href="https://github.com/tidyverse/ggplot2" class="external-link">ggplot2</a> commands. Also
 one can plot additional population (<code>popm2</code> and
 <code>popf2</code>) pyramid as dashed line that can be helpful for
 comparisons.</p>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">plot</span> <span class="op">&lt;-</span> </span>
 <span>  <span class="fu"><a href="../reference/plot_pyr.html">plot_pyr</a></span><span class="op">(</span></span>
@@ -1247,14 +1294,14 @@ comparisons.</p>
 <span>  <span class="fu">ggtitle</span><span class="op">(</span><span class="st">"Russian population in 2010"</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">scale_fill_manual</span><span class="op">(</span>labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"f"</span>, <span class="st">"m"</span><span class="op">)</span>, values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pink"</span>, <span class="st">"lightblue"</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"Gender:"</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-49-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-51-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 <div class="section level3">
 <h3 id="median-age">Median age<a class="anchor" aria-label="anchor" href="#median-age"></a>
 </h3>
 <p>Also one can compute median age of some population, using vectors of
 population sizes in the age groups and that age groups.</p>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#Using 1-year age interval</span></span>
 <span><span class="fu"><a href="../reference/med.age.html">med.age</a></span><span class="op">(</span>N <span class="op">=</span> <span class="va">dbm.1</span><span class="op">[</span><span class="va">dbm.1</span><span class="op">$</span><span class="va">year</span><span class="op">==</span><span class="fl">2010</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"m"</span>,<span class="op">]</span><span class="op">$</span><span class="va">N</span>,</span>
 <span>        age <span class="op">=</span> <span class="va">dbm.1</span><span class="op">[</span><span class="va">dbm.1</span><span class="op">$</span><span class="va">year</span><span class="op">==</span><span class="fl">2010</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"m"</span>,<span class="op">]</span><span class="op">$</span><span class="va">age</span><span class="op">)</span></span>

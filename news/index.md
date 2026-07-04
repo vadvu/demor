@@ -1,45 +1,34 @@
 # Changelog
 
+## demor 1.0.11
+
+1.  [`fert.approx()`](https://vadvu.github.io/demor/reference/fert.approx.md):
+    - now returns an object of class `fert.approx`
+    - added
+      [`predict.fert.approx()`](https://vadvu.github.io/demor/reference/predict.fert.approx.md),
+      so fitted fertility schedules can be predicted on new ages with
+      `predict(fit, age = 15:49)`
+    - Added asymptotic uncertainty estimates for
+      [`fert.approx()`](https://vadvu.github.io/demor/reference/fert.approx.md)
+      via `se.method = "asymptotic"`, which is now the default when
+      `se = TRUE`. Bootstrap uncertainty estimates remain available with
+      `se.method = "bootstrap"`.
+2.  [`yll()`](https://vadvu.github.io/demor/reference/yll.md) and
+    [`mort.approx()`](https://vadvu.github.io/demor/reference/mort.approx.md)
+    now use [`match.arg()`](https://rdrr.io/r/base/match.arg.html) for
+    the `type` and `model` arguments, so defaults work when the argument
+    is omitted.
+3.  [`edagger()`](https://vadvu.github.io/demor/reference/edagger.md):
+    corrected the contribution of the open (last) age interval, which
+    previously made `e-dagger` scale with the life-table radix `l0` (it
+    biased overall estimate unfortunately). Results are now
+    radix-invariant.
+4.  [`leslie()`](https://vadvu.github.io/demor/reference/leslie.md):
+    correction to the documentation: before defaults were stated
+    incorrectly.
+
 ## demor 1.0.10
 
-## demor 1.0.9
+CRAN release: 2026-05-22
 
-## demor 1.0.8
-
-## demor 1.0.7
-
-## demor 1.0.6
-
-## demor 1.0.5
-
-## demor 1.0.4
-
-## demor 1.0.3
-
-## demor 1.0.2
-
-## demor 1.0.1
-
-## demor 1.0.0
-
-## demor 0.1.2
-
-## demor 0.1.1
-
-## demor 0.1.0
-
-## demor 0.0.4
-
-A few new functions
-
-## demor 0.0.2
-
-- Release of stable version.
-
-  Plans:
-
-  1.  Add more functions on fertility (first of all, functions for
-      adjusted (see, for ex.
-      [this](https://onlinelibrary.wiley.com/doi/10.1111/j.1728-4457.2012.00473.x))
-      TFR computations)
-  2.  Add cohort component model for population projections
+- First CRAN release.

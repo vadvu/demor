@@ -45,6 +45,8 @@
   : Plot for mdecomp function
 - [`plot_pyr()`](https://vadvu.github.io/demor/reference/plot_pyr.md) :
   Plot population pyramid
+- [`predict(`*`<fert.approx>`*`)`](https://vadvu.github.io/demor/reference/predict.fert.approx.md)
+  : Predict from a fitted fertility approximation model
 - [`rosbris.codes`](https://vadvu.github.io/demor/reference/rosbris.codes.md)
   : Rosbris' Region codes
 - [`sle_stand`](https://vadvu.github.io/demor/reference/sle_stand.md) :

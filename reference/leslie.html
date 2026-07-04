@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">demor</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,7 +29,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Leslie Matrix</h1>
-      <small class="dont-index">Source: <a href="https://github.com/vadvu/demor/blob/v1.0.10/R/leslie.R" class="external-link"><code>R/leslie.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/vadvu/demor/blob/v1.0.11/R/leslie.R" class="external-link"><code>R/leslie.R</code></a></small>
       <div class="d-none name"><code>leslie.Rd</code></div>
     </div>
 
@@ -67,7 +67,7 @@
 
 
 <dt id="arg-fin">fin<a class="anchor" aria-label="anchor" href="#arg-fin"></a></dt>
-<dd><p>Logical. Should the survival rate for the last age-group be nonzero? By default it is <code>FALSE</code>, so the last survival rate is 0 as in classical model. Otherwise, it is \(T_{x}/T_{x-1}\).</p></dd>
+<dd><p>Logical. Should the survival rate for the last age-group be nonzero? By default it is <code>TRUE</code>, so the last survival rate is \(T_{x}/T_{x-1}\). If <code>FALSE</code>, the last survival rate is 0 as in the classical model.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

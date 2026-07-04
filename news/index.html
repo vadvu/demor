@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">demor</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,63 +29,29 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/vadvu/demor/blob/v1.0.10/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/vadvu/demor/blob/v1.0.11/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.0.10" id="demor-1010">demor 1.0.10<a class="anchor" aria-label="anchor" href="#demor-1010"></a></h2>
-</div>
+<h2 class="pkg-version" data-toc-text="1.0.11" id="demor-1011">demor 1.0.11<a class="anchor" aria-label="anchor" href="#demor-1011"></a></h2>
+<ol style="list-style-type: decimal"><li>
+<code><a href="../reference/fert.approx.html">fert.approx()</a></code>:
+<ul><li>now returns an object of class <code>fert.approx</code>
+</li>
+<li>added <code><a href="../reference/predict.fert.approx.html">predict.fert.approx()</a></code>, so fitted fertility schedules can be predicted on new ages with <code>predict(fit, age = 15:49)</code>
+</li>
+<li>Added asymptotic uncertainty estimates for <code><a href="../reference/fert.approx.html">fert.approx()</a></code> via <code>se.method = "asymptotic"</code>, which is now the default when <code>se = TRUE</code>. Bootstrap uncertainty estimates remain available with <code>se.method = "bootstrap"</code>.</li>
+</ul></li>
+<li>
+<code><a href="../reference/yll.html">yll()</a></code> and <code><a href="../reference/mort.approx.html">mort.approx()</a></code> now use <code><a href="https://rdrr.io/r/base/match.arg.html" class="external-link">match.arg()</a></code> for the <code>type</code> and <code>model</code> arguments, so defaults work when the argument is omitted.</li>
+<li>
+<code><a href="../reference/edagger.html">edagger()</a></code>: corrected the contribution of the open (last) age interval, which previously made <code>e-dagger</code> scale with the life-table radix <code>l0</code> (it biased overall estimate unfortunately). Results are now radix-invariant.</li>
+<li>
+<code><a href="../reference/leslie.html">leslie()</a></code>: correction to the documentation: before defaults were stated incorrectly.</li>
+</ol></div>
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.0.9" id="demor-109">demor 1.0.9<a class="anchor" aria-label="anchor" href="#demor-109"></a></h2>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.0.8" id="demor-108">demor 1.0.8<a class="anchor" aria-label="anchor" href="#demor-108"></a></h2>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.0.7" id="demor-107">demor 1.0.7<a class="anchor" aria-label="anchor" href="#demor-107"></a></h2>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.0.6" id="demor-106">demor 1.0.6<a class="anchor" aria-label="anchor" href="#demor-106"></a></h2>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.0.5" id="demor-105">demor 1.0.5<a class="anchor" aria-label="anchor" href="#demor-105"></a></h2>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.0.4" id="demor-104">demor 1.0.4<a class="anchor" aria-label="anchor" href="#demor-104"></a></h2>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.0.3" id="demor-103">demor 1.0.3<a class="anchor" aria-label="anchor" href="#demor-103"></a></h2>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.0.2" id="demor-102">demor 1.0.2<a class="anchor" aria-label="anchor" href="#demor-102"></a></h2>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.0.1" id="demor-101">demor 1.0.1<a class="anchor" aria-label="anchor" href="#demor-101"></a></h2>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.0.0" id="demor-100">demor 1.0.0<a class="anchor" aria-label="anchor" href="#demor-100"></a></h2>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.1.2" id="demor-012">demor 0.1.2<a class="anchor" aria-label="anchor" href="#demor-012"></a></h2>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.1.1" id="demor-011">demor 0.1.1<a class="anchor" aria-label="anchor" href="#demor-011"></a></h2>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.1.0" id="demor-010">demor 0.1.0<a class="anchor" aria-label="anchor" href="#demor-010"></a></h2>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.0.4" id="demor-004">demor 0.0.4<a class="anchor" aria-label="anchor" href="#demor-004"></a></h2>
-<p>A few new functions</p>
-</div>
-    <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.0.2" id="demor-002">demor 0.0.2<a class="anchor" aria-label="anchor" href="#demor-002"></a></h2>
-<ul><li>
-<p>Release of stable version.</p>
-<p>Plans:</p>
-<ol style="list-style-type: decimal"><li>Add more functions on fertility (first of all, functions for adjusted (see, for ex. <a href="https://onlinelibrary.wiley.com/doi/10.1111/j.1728-4457.2012.00473.x" class="external-link">this</a>) TFR computations)</li>
-<li>Add cohort component model for population projections</li>
-</ol></li>
+<h2 class="pkg-version" data-toc-text="1.0.10" id="demor-1010">demor 1.0.10<a class="anchor" aria-label="anchor" href="#demor-1010"></a></h2><p class="text-muted">CRAN release: 2026-05-22</p>
+<ul><li>First CRAN release.</li>
 </ul></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

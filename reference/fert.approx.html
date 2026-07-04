@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">demor</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.11</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,7 +29,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Fertility models for ASFR approximation</h1>
-      <small class="dont-index">Source: <a href="https://github.com/vadvu/demor/blob/v1.0.10/R/fert.approx.R" class="external-link"><code>R/fert.approx.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/vadvu/demor/blob/v1.0.11/R/fert.approx.R" class="external-link"><code>R/fert.approx.R</code></a></small>
       <div class="d-none name"><code>fert.approx.Rd</code></div>
     </div>
 
@@ -39,7 +39,16 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">fert.approx</span><span class="op">(</span><span class="va">fx</span>, <span class="va">age</span>, <span class="va">model</span>, start <span class="op">=</span> <span class="cn">NULL</span>, se <span class="op">=</span> <span class="cn">FALSE</span>, alpha <span class="op">=</span> <span class="fl">0.05</span>, bn <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">fert.approx</span><span class="op">(</span></span>
+<span>  <span class="va">fx</span>,</span>
+<span>  <span class="va">age</span>,</span>
+<span>  <span class="va">model</span>,</span>
+<span>  start <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  se <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  se.method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"asymptotic"</span>, <span class="st">"bootstrap"</span><span class="op">)</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
+<span>  bn <span class="op">=</span> <span class="fl">1000</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -63,7 +72,11 @@
 
 
 <dt id="arg-se">se<a class="anchor" aria-label="anchor" href="#arg-se"></a></dt>
-<dd><p>Logical. Should bootstrapped variance for ASFR approximation be calculated. Default is <code>FALSE</code> for no bootstrap.</p></dd>
+<dd><p>Logical. Should variance for ASFR approximation be calculated. Default is <code>FALSE</code> for no uncertainty estimates.</p></dd>
+
+
+<dt id="arg-se-method">se.method<a class="anchor" aria-label="anchor" href="#arg-se-method"></a></dt>
+<dd><p>Character. Method for uncertainty estimation. Can be <code>"asymptotic"</code> (by default) or <code>"bootstrap"</code>.</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
@@ -71,17 +84,17 @@
 
 
 <dt id="arg-bn">bn<a class="anchor" aria-label="anchor" href="#arg-bn"></a></dt>
-<dd><p>Numeric. Used if <code>se = TRUE</code>, number of bootstrap samples. By default, <code>bn = 1000</code>.</p></dd>
+<dd><p>Numeric. Used if <code>se = TRUE</code> and <code>se.method = "bootstrap"</code>, number of bootstrap samples. By default, <code>bn = 1000</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with two components: <code>model</code>, a list describing the fitted
-fertility model (<code>type</code>, fitted <code>params</code>, <code>rmse</code>, and, if <code>se = TRUE</code>,
-bootstrap <code>covmat</code> and parameter percentile intervals <code>prc</code>); and
-<code>predicted</code>, a data frame with observed and fitted age-specific fertility
-rates. When <code>se = TRUE</code>, <code>predicted</code> also includes bootstrap standard
-errors and percentile intervals.</p>
+    <p>A list of class <code>fert.approx</code> with two components: <code>model</code>, a list
+describing the fitted fertility model (<code>type</code>, fitted <code>params</code>, <code>rmse</code>,
+and, if <code>se = TRUE</code>, variance-covariance matrix <code>vcov</code> and parameter
+percentile intervals <code>prc</code>); and <code>predicted</code>, a data frame with observed
+and fitted age-specific fertility rates. When <code>se = TRUE</code>, <code>predicted</code>
+also includes standard errors and intervals.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -106,7 +119,7 @@ where \(R,b,c,d\) are estimated parameters. \(\Gamma\) is gamma function. \(R\) 
 <h3 id="brass-model">Brass model<a class="anchor" aria-label="anchor" href="#brass-model"></a></h3>
 
 
-<p>The model is as follows: $$f_x = c(x-d)(d+w-x)$$
+<p>The model is as follows: $$f_x = c(x-d)(d+w-x)^2$$
 where \(c,d,w\) are estimated parameters.</p>
 </div>
 
@@ -132,29 +145,44 @@ where \(v, \tau^2\) are estimated parameters, where \(v\) can be interpreted as 
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">45</span>, <span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.03</span>, <span class="fl">0.10</span>, <span class="fl">0.14</span>, <span class="fl">0.12</span>, <span class="fl">0.07</span>, <span class="fl">0.03</span>, <span class="fl">0.01</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">fert.approx</span><span class="op">(</span>fx <span class="op">=</span> <span class="va">fx</span>, age <span class="op">=</span> <span class="va">age</span>, model <span class="op">=</span> <span class="st">"Hadwiger"</span>, se <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $model</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $model$type</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Hadwiger"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $model$params</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         a         b         c </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  1.442418  2.544989 28.091324 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $model$rmse</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.005297732</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $predicted</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   age   fx.model   fx</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  15 0.02403464 0.03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  20 0.10226576 0.10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  25 0.14252027 0.14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  30 0.11513875 0.12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  35 0.06861307 0.07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  40 0.03395900 0.03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7  45 0.01489530 0.01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">fert.approx</span><span class="op">(</span>fx <span class="op">=</span> <span class="va">fx</span>, age <span class="op">=</span> <span class="va">age</span>, model <span class="op">=</span> <span class="st">"Hadwiger"</span>, se <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, age <span class="op">=</span> <span class="fl">15</span><span class="op">:</span><span class="fl">49</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    age    fx.model</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   15 0.024034642</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   16 0.036974591</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   17 0.052334040</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   18 0.069126477</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   19 0.086166055</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   20 0.102265760</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7   21 0.116399423</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8   22 0.127804670</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9   23 0.136024556</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10  24 0.140898693</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11  25 0.142520267</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12  26 0.141175349</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13  27 0.137277876</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14  28 0.131309554</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15  29 0.123769935</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16  30 0.115138749</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17  31 0.105850364</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18  32 0.096278886</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19  33 0.086731854</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20  34 0.077450287</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21  35 0.068613069</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 22  36 0.060343940</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23  37 0.052719761</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24  38 0.045779070</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25  39 0.039530262</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 26  40 0.033959003</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27  41 0.029034648</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28  42 0.024715618</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29  43 0.020953737</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30  44 0.017697630</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31  45 0.014895296</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 32  46 0.012495965</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33  47 0.010451388</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34  48 0.008716664</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35  49 0.007250697</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
