@@ -15,9 +15,15 @@
 ^inst/web$
 ^demorp$
 ^demorp/
+^demorpy$
+^demorpy/
 ^paper$
 ^IDEAS$
 ^rosbris$
+^rjournal$
+^rjournal/
+^figures$
+^tmp$
 [.]rtf$
 ^^\\.RDataTmp\.*$$
 ^cran-comments\.md$

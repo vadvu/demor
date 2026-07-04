@@ -361,46 +361,57 @@ brass_2010[[2]] %>%
   labs(x = "Age", y = "ln mx")
 ```
 
+The Gompertz model does not require standard mortality rates, but uses the following linear formula:
+
+$$
+\ln(m_x) = c + b\times age
+$$
+To extrapolate mortality at older ages, we first estimate the model using adult closed age intervals. In the 5-year RosBris data, the last observed age group is open-ended (`85+`), so we should not append new age groups after it. Instead, we replace this open-ended interval with a modeled old-age schedule:
 
 ```{r}
-model1 <- mort.approx(mx = rus2010$mx[-c(1:6)], age = rus2010$age[-c(1:6)], model = "Gompertz")
+adult <- rus2010[rus2010$age >= 40 & rus2010$age < 85,]
+
+model1 <- mort.approx(mx = adult$mx, age = adult$age, model = "Gompertz")
 ```
 
+After that we extrapolate `mx` using `predict()` for the fitted linear model stored in `model1$model`. The last value is used as the terminal open age group (`100+`) in the life table:
+
+```{r}
+age_extrapolate = c(85, 90, 95, 100)
+mx_extrapolate = exp(predict(model1$model, newdata = data.frame(age = age_extrapolate)))
+
+mx_final = c(rus2010$mx[rus2010$age < 85], mx_extrapolate)
+age_final = c(rus2010$age[rus2010$age < 85], age_extrapolate)
+```
+
+The plot below shows the extrapolation: 
 
 ```{r, echo=FALSE}
-model1.comp <- model1$predicted %>% 
-  as.data.frame() %>% 
-  mutate(type = "pred") %>% 
-  rbind(data.frame(age = seq(90, 100, 5)) %>% 
-          mutate(mx.pred = exp(predict(model1$model, data.frame(age = seq(90, 100, 5)))),
-                 type = "pred"
-                 )
-        ) %>% 
-  filter(age > 85) %>% 
-  rbind(data.frame(age = rus2010$age, mx.pred = rus2010$mx, type = "obs5")) %>% 
-  arrange(age)
+
+comp_data <- data.frame(age = age_final, 
+                        mx = mx_final,
+                        type = ifelse(age_final < 85, "Observed", "Extrapolated")
+                        )
+comp_data$lx <- LT(age = comp_data$age, sex = "m", mx = comp_data$mx)[,"lx"]
 
 
-model1.comp$lx <- NA
-model1.comp[model1.comp$type == "obs5",]$lx <- 
-  LT(age = rus2010$age, mx = rus2010$mx)[,"lx"]
-model1.comp[model1.comp$type == "pred",]$lx <- 
-  LT(age = model1.comp$age, mx = model1.comp$mx)[model1.comp$age > 85,"lx"]
+# LT(age = comp_data$age, mx = comp_data$mx)
+# LT(age = rus2010$age, mx = rus2010$mx)
+# 
+# hli(age = comp_data$age, mx = comp_data$mx)
+# hli(age = rus2010$age, mx = rus2010$mx)
 
-
-model1.comp %>% 
-  rbind(x = ., y = model1.comp[model1.comp$age == 85,] %>% mutate(type = "pred")) %>% 
-  mutate(mx.pred = log(mx.pred)) %>% 
-  pivot_longer(cols = c("mx.pred", "lx"), names_to = "indic", values_to = "count") %>% 
-  mutate(indic = ifelse(indic == "lx", "lx", "mx (ln)"),
-         type = ifelse(type == "obs5", "Observed", "Model")
+comp_data %>% 
+  mutate(mx = log(mx)) %>% 
+  pivot_longer(cols = c("mx", "lx"), names_to = "indic", values_to = "count") %>% 
+  mutate(indic = ifelse(indic == "lx", "lx", "mx (ln)")
          ) %>% 
   ggplot(aes(age, count, color = type))+
   geom_line()+
   geom_point()+
   facet_wrap(~indic, scales = "free")+
   theme_linedraw()+
-  scale_color_manual(values = c("red", "black"))+
+  scale_color_manual(values = c("Observed" = "black", "Extrapolated" = "red"))+
   labs(x = "", y = "", color = "")
 ```
 
@@ -523,26 +534,28 @@ mac(
 
 ## Fertility models for ASFR approximation
 
-In `demor` there is a function `fert.approx` for modeling ASFR. Now "Hadwiger", "Gamma", "Beta" and "Brass" are supported (see @peristera2007modeling for more details on the functions). 
+In `demor` there is a function `fert.approx` for modeling ASFR. Now "Hadwiger", "Gamma", "Beta" and "Brass" are supported (see @peristera2007modeling for more details on the functions). The function estimates the selected schedule by least squares using `optim()`, with bounded deterministic restarts and a fallback optimizer to improve numerical stability.
+
+The fitted object now has class `fert.approx`, so it can be used with the standard `predict()` generic. By default, uncertainty estimates are calculated with asymptotic standard errors (`se.method = "asymptotic"`), while bootstrap intervals are still available with `se.method = "bootstrap"`.
 
 Hadwiger model (optimal choice with balance of simplicity and accuracy) is as follows: 
 
 $$f(age) = \frac{ab}{c} (\frac{c}{age})^{3/2} exp[-b^2(\frac{c}{age}+\frac{age}{c}-2)]$$
 where $a,b,c$ - parameters. 
 
-Gamma model (sophisticated and accurate, but not really sustainable due to convergence issues) is as follows: 
+Gamma model (flexible and usually accurate, though numerically more demanding than Hadwiger) is as follows: 
 $$f(age) = \frac{R}{\Gamma(b)c^b}(age-d)^{b-1} exp[-(\frac{age-d}{c})]$$
 where $R,b,c,d$ - parameters. 
 
-Beta model (sophisticated and even more accurate than Gamma, but not really sustainable due to convergence issues) is as follows: 
-$$f(age) = \frac{R}{B(A,C)}(\beta - \alpha)^{-(A+C-1)}(age - \alpha)^{(A-1)}(\beta - age)^{(B-1)}$$
+Beta model (the most flexible of the four, but also the most numerically demanding) is as follows: 
+$$f(age) = \frac{R}{B(A,B)}(\beta - \alpha)^{-(A+B-1)}(age - \alpha)^{(A-1)}(\beta - age)^{(B-1)}$$
 where $B(.)$ is a beta function, $R, \beta, \alpha$ - parameters and
-$$C = (\frac{(v-\alpha)(\beta-v)}{\tau^2} -1)\frac{\beta - v}{\beta -\alpha}, \ \ \ A = C\frac{v-\alpha}{\beta - v}$$
+$$B = (\frac{(v-\alpha)(\beta-v)}{\tau^2} -1)\frac{\beta - v}{\beta -\alpha}, \ \ \ A = B\frac{v-\alpha}{\beta - v}$$
 where $v, \tau^2$ - parameters.
 
 Brass model (the simplest and the most inaccurate) is as follows: 
 
-$$f(age) = c(age-d)(d+w-age)$$
+$$f(age) = c(age-d)(d+w-age)^2$$
 where $c,d,w$ - parameters.
 
 Function returns list with estimated model and dataframe with predicted ASFR.
@@ -556,7 +569,13 @@ approximation_2010[[1]]
 
 ```
 
-Lets plot the modeled and observed ASFR with bootstrapped 95% CI. One can see that model perfectly approximates real ASFR from 15 to 40 ages, while after the fit is not really good. 
+Predictions can be obtained for the observed ages or for a finer age grid:
+
+```{r}
+head(predict(approximation_2010, age = 15:49, interval = TRUE))
+```
+
+Lets plot the modeled and observed ASFR with 95% CI. One can see that model perfectly approximates real ASFR from 15 to 40 ages, while after the fit is not really good. 
 
 ```{r}
 data = approximation_2010[[2]]
@@ -574,7 +593,7 @@ ggplot(data = data, aes(x = age))+
 Lets now do the same procedure but with Hadwiger function: 
 
 ```{r}
-data = fert.approx(fx = rus2010f$fx, age = 15:55, model = "Hadwiger", se = T, bn = 100)[[2]]
+data = fert.approx(fx = rus2010f$fx, age = 15:55, model = "Hadwiger", se = T, se.method = "bootstrap", bn = 100)[[2]]
 ggplot(data = data, aes(x = age))+
   geom_point(aes(y = fx, color = "Observed fx"))+
   geom_line(aes(y = fx.model, color = "fx from Hadwiger model"), linewidth = 1)+

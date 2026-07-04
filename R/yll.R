@@ -40,6 +40,7 @@
 #'
 yll <- function(Dx, type = c("yll", "yll.p", "yll.r", "asyr"), age.int = 5, Dx_all = NULL, pop = NULL, w = NULL, standard = NULL){
 
+  type <- match.arg(type)
   `%notin%` <- Negate(`%in%`)
 
   ndx = length(Dx)
@@ -53,9 +54,6 @@ yll <- function(Dx, type = c("yll", "yll.p", "yll.r", "asyr"), age.int = 5, Dx_a
 
   if(age.int %notin% c(1,5)){
     stop("Age interval (age.int) should be 1 or 5")
-  }
-  if(type %notin% c("yll", "yll.p", "yll.r", "asyr")){
-    stop("type should be one of the following: 'yll', 'yll.p', 'yll.r', 'asyr'")
   }
 
   if(age.int == 5){

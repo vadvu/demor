@@ -4,7 +4,16 @@
 \alias{fert.approx}
 \title{Fertility models for ASFR approximation}
 \usage{
-fert.approx(fx, age, model, start = NULL, se = FALSE, alpha = 0.05, bn = 1000)
+fert.approx(
+  fx,
+  age,
+  model,
+  start = NULL,
+  se = FALSE,
+  se.method = c("asymptotic", "bootstrap"),
+  alpha = 0.05,
+  bn = 1000
+)
 }
 \arguments{
 \item{fx}{Numeric vector of age specific fertility rates.}
@@ -15,19 +24,21 @@ fert.approx(fx, age, model, start = NULL, se = FALSE, alpha = 0.05, bn = 1000)
 
 \item{start}{Numeric vector with user-specific values of parameters for optimization. Default is \code{NULL} (choose automatically)}
 
-\item{se}{Logical. Should bootstrapped variance for ASFR approximation be calculated. Default is \code{FALSE} for no bootstrap.}
+\item{se}{Logical. Should variance for ASFR approximation be calculated. Default is \code{FALSE} for no uncertainty estimates.}
+
+\item{se.method}{Character. Method for uncertainty estimation. Can be \code{"asymptotic"} (by default) or \code{"bootstrap"}.}
 
 \item{alpha}{Numeric. Used if \code{se = TRUE}, the level of uncertainty. By default, \code{alpha = 0.05} for 95\% CI.}
 
-\item{bn}{Numeric. Used if \code{se = TRUE}, number of bootstrap samples. By default, \code{bn = 1000}.}
+\item{bn}{Numeric. Used if \code{se = TRUE} and \code{se.method = "bootstrap"}, number of bootstrap samples. By default, \code{bn = 1000}.}
 }
 \value{
-A list with two components: \code{model}, a list describing the fitted
-fertility model (\code{type}, fitted \code{params}, \code{rmse}, and, if \code{se = TRUE},
-bootstrap \code{covmat} and parameter percentile intervals \code{prc}); and
-\code{predicted}, a data frame with observed and fitted age-specific fertility
-rates. When \code{se = TRUE}, \code{predicted} also includes bootstrap standard
-errors and percentile intervals.
+A list of class \code{fert.approx} with two components: \code{model}, a list
+describing the fitted fertility model (\code{type}, fitted \code{params}, \code{rmse},
+and, if \code{se = TRUE}, variance-covariance matrix \code{vcov} and parameter
+percentile intervals \code{prc}); and \code{predicted}, a data frame with observed
+and fitted age-specific fertility rates. When \code{se = TRUE}, \code{predicted}
+also includes standard errors and intervals.
 }
 \description{
 Fertility models for ASFR approximation
@@ -50,7 +61,7 @@ where \eqn{R,b,c,d} are estimated parameters. \eqn{\Gamma} is gamma function. \e
 
 \subsection{Brass model}{
 
-The model is as follows: \deqn{f_x = c(x-d)(d+w-x)}
+The model is as follows: \deqn{f_x = c(x-d)(d+w-x)^2}
 where \eqn{c,d,w} are estimated parameters.
 }
 
@@ -67,7 +78,8 @@ where \eqn{v, \tau^2} are estimated parameters, where \eqn{v} can be interpreted
 \examples{
 age <- seq(15, 45, 5)
 fx <- c(0.03, 0.10, 0.14, 0.12, 0.07, 0.03, 0.01)
-fert.approx(fx = fx, age = age, model = "Hadwiger", se = FALSE)
+fit <- fert.approx(fx = fx, age = age, model = "Hadwiger", se = FALSE)
+predict(fit, age = 15:49)
 }
 \references{
 Peristera, P., & Kostaki, A. (2007). Modeling fertility in modern populations. \emph{Demographic Research}, \emph{16}, 141-194.

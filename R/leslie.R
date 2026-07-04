@@ -5,7 +5,7 @@
 #' @param age.mx Numeric array of ages for mx.
 #' @param age.fx Numeric array of ages for fx.
 #' @param srb Numeric. Sex ratio at birth. Usually it is assumed that for males it is `105/205`, for females it is `100/205`. By default, it is `100/205`.
-#' @param fin Logical. Should the survival rate for the last age-group be nonzero? By default it is `FALSE`, so the last survival rate is 0 as in classical model. Otherwise, it is \eqn{T_{x}/T_{x-1}}.
+#' @param fin Logical. Should the survival rate for the last age-group be nonzero? By default it is `TRUE`, so the last survival rate is \eqn{T_{x}/T_{x-1}}. If `FALSE`, the last survival rate is 0 as in the classical model.
 #' @param ... Optional. Additional arguments for [LT()] function.
 #' @seealso [summary.leslie()] for `leslie` output that calculates \eqn{\lambda}, \eqn{r}, \eqn{w} and \eqn{v}.
 #' @return A square numeric matrix of class `leslie` with one row and one

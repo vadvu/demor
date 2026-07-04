@@ -36,9 +36,7 @@ mort.approx <- function(mx, age, model = c("Brass", "Gompertz"), standard.mx = N
   if(length(age) != length(mx)){
     stop("age and mx do not have the same length")
   }
-  if(!(model %in% c("Gompertz", "Brass"))){
-    stop("model can be only 'Gompertz' or 'Brass'")
-  }
+  model <- match.arg(model)
 
   if(model == "Gompertz"){
     est <- stats::lm(log(mx) ~ age)

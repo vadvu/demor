@@ -84,7 +84,7 @@ leecart <- function(data, n = 10, alpha = 0.05, model = "RWwD", ax_method = "cla
       data1 <- data[data$year == data[j,]$year,]
       lh <- data1[c(j-1, j+1),]$mx
       data[j,]$mx <- mean(lh)
-      data[j,]$mx <- ifelse(is.na(data[j,]$mx), 1e-5, 1e-5)
+      data[j,]$mx <- ifelse(is.na(data[j,]$mx), 1e-5, data[j,]$mx)
     }
   }
 

@@ -26,3 +26,6 @@ age <- 0:5
 mx <- c(0.02, 0.01, 0.012, 0.015, 0.02, 0.03)
 edagger(age, mx)[1:3]
 }
+\references{
+Vaupel J.W., Romo V.C. (2003). Decomposing change in life expectancy: A bouquet of formulas in honor of Nathan Keyfitz’s 90th birthday. \emph{Demography}, 40(2), 201–216.
+}
