@@ -69,13 +69,27 @@ The \strong{\code{bx_method}} argument allows to control how \code{b_x} is calcu
 \item \code{bx_method = "rotate"} for the rotational variant (see Li et al., 2013).
 }
 
+With \code{bx_method = "rotate"}, \code{b_x} is rotated towards an ultimate age pattern \eqn{b_u(x)} once
+life expectancy passes 80 years, the rotation being complete at \eqn{e_0^u = 102} years:
+\deqn{w(t) = \frac{e_0(t) - 80}{e_0^u - 80}, \ \ \ w_s(t) = \left\{ 0.5 \left[ 1 + \sin\left( \frac{\pi}{2}(2w(t) - 1) \right) \right] \right\}^{p}}
+\deqn{B(x,t) = \begin{cases} b_x, & e_0(t) < 80 \\ (1 - w_s(t))b_x + w_s(t)b_u(x), & 80 \le e_0(t) < e_0^u \\ b_u(x), & e_0^u \le e_0(t) \end{cases}}
+with \eqn{p = 0.5} as in Li et al. (2013). Following that paper, life expectancy is first
+projected with the standard Lee-Carter model, and \eqn{K(t)} is then re-fitted so that
+\eqn{\log[m(x,t)] = a_x + B(x,t)K(t)} reproduces exactly that life expectancy. The rotation
+therefore changes the projected age pattern of mortality, not the projected \eqn{e_0}: the
+\code{ex0} component of the output is identical for \code{"classic"} and \code{"rotate"}, and the difference
+shows up only in \code{mx}. Note that Li et al. (2013) trigger the rotation with two-sex combined life
+expectancy, while \code{leecart()} models one population at a time and therefore uses its own
+\eqn{e_0}. The \code{kt} component of the output remains the Lee-Carter \eqn{k_t} that the time
+series model was fitted to, not the re-fitted \eqn{K(t)}.
+
 The \strong{\code{ktadj}} argument allows to control how \code{k_t} is calculated.
 \itemize{
 \item \code{ktadj = "none"} for no adjustment.
 \item \code{ktadj = "Dmin"} for minimizing the deviance of predicted/actual annual deaths (as proposed in the original Lee-Carter paper). This method requires data on the age-specific number of deaths (\code{Dx} column in the data) and the age-specific population (\code{N} column in the data).
 \item \code{ktadj = "e0min"} for minimizing the deviance of predicted/actual life expectancy (as proposed in Lee & Miller, 2001).
 \item \code{ktadj = "poisson"} for minimizing the deviance from a Poisson model, where the dependent variable is the age-specific annual number of deaths (as proposed in Booth et al., 2002). This method requires data on the age-specific number of deaths (\code{Dx} column in the data) and the age-specific population (\code{N} column in the data).
-\item \code{ktadj = "edaggermin"} for minimizing the deviance of predicted/actual edagger (see \code{\link[=edagger]{edagger()}}) as proposed in Rabbi & Mazzuco, 2021.
+\item \code{ktadj = "edaggermin"} for minimizing the deviance of predicted/actual e-dagger (see \code{\link[=edagger]{edagger()}}) as proposed in Rabbi & Mazzuco, 2021.
 }
 }
 \examples{

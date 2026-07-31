@@ -17,7 +17,7 @@
 edagger <- function(age, mx, ...){
   lt <- LT(age = age, mx = mx, ...)
   ed = rep(0, length(age))
-  for(i in 1:(length(ed) - 1)){
+  for(i in seq_len(length(ed) - 1)){
     ed[i] <- (1/lt[i,"lx"]) * (
       sum( lt[i:(length(ed)-1),"dx"] *
              # ( lt[(i+1):(length(ed)), "ex"] + 1 - lt[i:(length(ed)-1),"ax"] )
@@ -26,6 +26,8 @@ edagger <- function(age, mx, ...){
       lt[length(ed),"dx"] * lt[length(ed),"ex"]
     )
   }
+  # in the open-ended age group everybody dies, so dx = lx and e-dagger = ex
+  ed[length(ed)] <- lt[length(ed), "ex"]
   names(ed) <- age
   return(ed)
 }

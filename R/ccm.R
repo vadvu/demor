@@ -55,46 +55,20 @@ ccm <- function(Mx.f, Mx.m = NULL, Fx, Ix.f = NULL, Ix.m = NULL, age.mx, age.fx,
   }else if (ncol(Mx.f) != ncol(Ix.f)){
     stop("Number of periods (columns) in Mx and Ix differs, prepare data carefully")
   }
+  if(is.null(Ix.m)){
+    Ix.m <- matrix(0, nrow = nrow(Ix.f), ncol = ncol(Ix.f))
+  }
 
-  n0 <- length(age.mx)
-  newage = NULL
-  if(length(unique(diff(age.mx))) > 1){
-    ux <- unique(diff(age.mx))
-    agegroup <- ux[which.max(tabulate(match(diff(age.mx), ux)))]
-    newage <- seq(0, max(age.mx), agegroup)
-    newage0 <- newage
-    newage0[1] = newage0[2] - 1
-
-    N0.f <- cbind(N0.f, newage = demor::ages(x = age.mx, groups = newage0, char = FALSE))
-    N0.f[which(N0.f[,"newage"] == newage0[1]), "newage"] <- newage[1]
-    N0.f <- stats::aggregate(data = N0.f, N0.f ~ newage, FUN = sum)
-    N0.f <- N0.f[,"N0.f"]
+  uni <- .unify_ages(age.mx)
+  newage <- if(is.null(uni)) NULL else uni$newage
+  if(!is.null(uni)){
+    collapse <- function(v) as.vector(rowsum(as.numeric(v), group = uni$map))
+    N0.f <- collapse(N0.f)
     if(!is.null(N0.m)){
-      N0.m <- cbind(N0.m, newage = demor::ages(x = age.mx, groups = newage0, char = FALSE))
-      N0.m[which(N0.m[,"newage"] == newage0[1]), "newage"] <- newage[1]
-      N0.m <- stats::aggregate(data = N0.m, N0.m ~ newage, FUN = sum)
-      N0.m <- N0.m[,"N0.m"]
+      N0.m <- collapse(N0.m)
     }
-
-    Ix.f <- cbind(Ix.f, newage = demor::ages(x = age.mx, groups = newage0, char = FALSE))
-    Ix.f <- apply(Ix.f, MARGIN = 2, FUN = function(x){
-      ft <- cbind(x, newage = demor::ages(x = age.mx, groups = newage0, char = FALSE))
-      ft[which(ft[,"newage"] == newage0[1]), "newage"] <- newage[1]
-      st <- stats::aggregate(data = ft, x ~ newage, FUN = sum)
-      st$x
-    })
-    if(is.null(Ix.m)){
-      Ix.m <- Ix.f
-      Ix.m <- matrix(0, nrow = nrow(Ix.f), ncol = ncol(Ix.f))
-    }else{
-      Ix.m <- cbind(Ix.m, newage = demor::ages(x = age.mx, groups = newage0, char = FALSE))
-      Ix.m <- apply(Ix.m, MARGIN = 2, FUN = function(x){
-        ft <- cbind(x, newage = demor::ages(x = age.mx, groups = newage0, char = FALSE))
-        ft[which(ft[,"newage"] == newage0[1]), "newage"] <- newage[1]
-        st <- stats::aggregate(data = ft, x ~ newage, FUN = sum)
-        st$x
-      })
-    }
+    Ix.f <- apply(Ix.f, MARGIN = 2, FUN = collapse)
+    Ix.m <- apply(Ix.m, MARGIN = 2, FUN = collapse)
   }
 
   dat.f <- cbind(N0.f)
@@ -106,11 +80,6 @@ ccm <- function(Mx.f, Mx.m = NULL, Fx, Ix.f = NULL, Ix.m = NULL, age.mx, age.fx,
 
 
   if(!is.null(Mx.m)){
-
-    if(is.null(Ix.m)){
-      Ix.m <- Ix.f
-      Ix.m <- matrix(0, nrow = nrow(Ix.f), ncol = ncol(Ix.f))
-    }
 
     dat.m <- cbind(N0.m)
     for(t in 1:h){

@@ -19,24 +19,18 @@
 leslie <- function(mx, fx, age.mx, age.fx, srb = 100/205, fin = TRUE, ...){
   lt <- LT(age = age.mx, mx = mx, ...)
   radix <- lt[1,"lx"]
-  Tx <- lt[,"Tx"]
-  n0 <- length(age.mx)
-  if(length(unique(diff(age.mx))) > 1){
-    ux <- unique(diff(age.mx))
-    agegroup <- ux[which.max(tabulate(match(diff(age.mx), ux)))]
-    newage <- seq(0, max(age.mx), agegroup)
-    newage0 <- newage
-    newage0[1] = newage0[2] - 1
-    lt <- cbind(lt, newage = demor::ages(x = age.mx, groups = newage0, char = FALSE))
-    lt[which(lt[,"newage"] == newage0[1]), "newage"] <- newage[1]
+  uni <- .unify_ages(age.mx)
+  if(!is.null(uni)){
+    lt <- cbind(lt, newage = uni$map)
     lt <- stats::aggregate(data = lt, Lx ~ newage, FUN = sum)
-    age.mx = newage
+    age.mx = uni$newage
   }
   n <- length(age.mx)
 
   Lx = lt[,"Lx"]
+  Tx = rev(cumsum(rev(Lx)))
   Sx <- Lx[-1] / Lx[-n]
-  Sx[n-1] <- Tx[n0]/Tx[n0-1]
+  Sx[n-1] <- Tx[n]/Tx[n-1]
   if(any(is.na(Sx))){
     Sx[is.na(Sx)] = 0
     warning("There are NAs in survival rates, change them to 0")

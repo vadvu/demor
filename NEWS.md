@@ -1,3 +1,22 @@
+# demor 1.0.12
+
+1. `LT()`: correction of `Lx` calculation (there was an error when `ax` was not equal to half the interval).
+2. `asdt()`: correction of `L_not_i` calculation. `l_not_i` starts from `l0` so that it shares the radix with `lx`.
+3. `leslie()`, `ccm()` and `plot_pyr()`: unequal age intervals (e.g. `c(0, 1, 5, 10, ...)`) are now unified correctly. 
+4. `leecart()`:
+    - `ktadj = "poisson"` corrected (there was a problem with offset selection through `stats`).
+    - `ktadj = "edaggermin"` minimized the squared deviance over a wide interval, 
+    and since e-dagger is a U-shaped function of `kt` it could converge on the wrong branch. 
+    It now solves for the root nearest to the unadjusted `kt` and warns when no root exists.
+    - zero `mx` values are now interpolated log-linearly over age within each year.
+    - `bx_method = "rotate"` now follows Li et al. (2013): the rotation weight uses the constant 
+    denominator of their eq. (2), and `K(t)` is re-fitted as in their eq. (4). The rotation therefore 
+    changes the projected age pattern of mortality decline, not the projected `e0`, so `ex0` is now 
+    identical for `"classic"` and `"rotate"` and the difference shows up only in `mx`.
+5. `decomp()`: `method = "pollard"` is corrected. 
+6. `yll()`: a user-supplied `standard` no longer produces `NA` with `age.int = 5`.
+7. `edagger()`: correction for the value for the open-ended age group. 
+
 # demor 1.0.11
 
 1. `fert.approx()`:

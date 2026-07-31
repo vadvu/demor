@@ -36,6 +36,15 @@ Example of decomposition using Andreev (1982) formulas:
 \deqn{\Delta_x = l_x^2(e_x^2 - e_x^1) - l_{x+n}^2(e_{x+n}^2 - e_{x+n}^1), \ \ \ x \neq \omega}
 \deqn{\Delta_{\omega} = l_{\omega}^2(e_{\omega}^2 - e_{\omega}^1)}
 where \eqn{\Delta_x} is an absolute contribution of age \eqn{x} to difference in \eqn{e_0} between the second and the first population. \eqn{e_x^i, l_x^i} are life table functions for population \eqn{i}. \eqn{\omega} is the last age group. Note, \eqn{e_0^2 - e_0^1 = \sum_{x}^{\omega}\Delta_x}
+
+The three methods are mathematically equivalent in continuous time, but their
+discrete approximations are not. \code{"andreev"} and \code{"arriaga"} are exact by construction: their
+age contributions always add up to \eqn{e_0^2 - e_0^1}. \code{"pollard"} discretises an integral,
+\eqn{\sum_x (Q_x^1 - Q_x^2) w_x} with \eqn{Q_x = -\ln(l_{x+n}/l_x)} and
+\eqn{w_x = \frac{1}{2}(l_x^2 e_x^1 / l_0^2 + l_x^1 e_x^2 / l_0^1)}, so its contributions only
+approximate that difference. The approximation is reasonable for single-year age intervals
+(error of a few percent) and poor for abridged (five-year) life tables, where it can be off by
+more than 10\\%. So, my suggestion is to use \code{"andreev"} or \code{"arriaga"} for abridged data.
 }
 \examples{
 age <- 0:5

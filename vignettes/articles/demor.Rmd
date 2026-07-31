@@ -477,7 +477,6 @@ post_fx = dbf5[dbf5$year == 2011,] %>% select(6:10) %>% as.list()
 tatfr(past_fx = past_fx, present_fx = present_fx, post_fx = post_fx, age = seq(15, 50, 5))
 ```
 
-
 ```{r, echo=FALSE}
 fpall <- dbf5all %>% filter(code == 1100 & territory == "t")
 da <- data.frame(year = 1990:2022, tfrA = NA, tatfrA = NA)
@@ -572,8 +571,46 @@ approximation_2010[[1]]
 Predictions can be obtained for the observed ages or for a finer age grid:
 
 ```{r}
-head(predict(approximation_2010, age = 15:49, interval = TRUE))
+predict(approximation_2010, age = 15:49, interval = TRUE) %>% head()
 ```
+
+
+```{r, eval=FALSE, echo=FALSE}
+
+#просто игрался, потом проверить, насколько это адекватно
+
+dbf5_2010 <- dbf5 %>% filter(year == 2010)
+
+approximation_5 <- fert.approx(fx = dbf5_2010$fx, age = dbf5_2010$age + 2.5, 
+                               model = "Gamma", se = T, bn = 100)
+extrapolated <- predict(approximation_5, age = 15:55)
+
+extrapolated_all <- extrapolated %>% 
+  rename(fx = 2) %>% 
+  mutate(Data = "Interpolated") %>% 
+  bind_rows(dbf5_2010 %>% select(age, fx) %>% mutate(Data = "Observed, 5-year")) %>% 
+  bind_rows(rus2010f %>% select(age, fx) %>% mutate(Data = "Observed, 1-year"))
+
+extrapolated_all %>% 
+  ggplot(aes(x = age, y = fx, color = Data))+
+  geom_line()+
+  geom_point()+
+  theme_bw()+
+  annotate(
+    "text",
+    x = Inf, y = Inf,
+    label = paste(lapply(X = unique(extrapolated_all$Data), 
+                   FUN = function(x){
+                     extrapolated_all.i <- extrapolated_all %>% filter(Data == x)
+                     tfr.i <- tfr(extrapolated_all.i$fx, age.int = diff(extrapolated_all.i$age)[1])
+                     paste0("TFR ", x, ": ", round(tfr.i, 3))
+                   }), collapse = "\n"),
+    hjust = 1.1, vjust = 1.5,
+    size = 3, color = "black"
+  )
+
+```
+
 
 Lets plot the modeled and observed ASFR with 95% CI. One can see that model perfectly approximates real ASFR from 15 to 40 ages, while after the fit is not really good. 
 

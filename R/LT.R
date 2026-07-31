@@ -88,7 +88,7 @@ LT <- function(age, sex = "m", mx, ax = NULL, w = NULL, l0 = 1) {
   }
   dx <- lx * qx
   dx[last] <- lx[last]
-  Lx = nx * lx - ax * dx
+  Lx = nx * lx - (nx - ax) * dx
   Lx[last] = lx[last] * ax[last]
   Tx = rev(cumsum(rev(Lx)))
   ex <- Tx / lx

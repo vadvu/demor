@@ -25,7 +25,7 @@ asdt <- function(age, m_all, m_i, full = FALSE, method = "chiang1968", ...){
   lt <- as.data.frame(LT(age = age, mx = m_all, ...))
   lt$r_not_i <- 1-m_i/m_all
   lt$p_not_i <- (1-lt$qx)^lt$r_not_i
-  lt$l_not_i <- 1
+  lt$l_not_i <- lt$lx[1]
   for (i in 2:nrow(lt)){
     lt[i,]$l_not_i <- lt[i-1,]$l_not_i*lt[i-1,]$p_not_i
   }
@@ -38,9 +38,9 @@ asdt <- function(age, m_all, m_i, full = FALSE, method = "chiang1968", ...){
       lt[i,]$a_not_i <- lt[i,]$n + lt[i,]$r_not_i * (lt[i,]$qx/(1-lt[i,]$p_not_i))*(lt[i,]$ax - lt[i,]$n )
     }
   }
-  lt[i,]$a_not_i <- round(lt[i,]$a_not_i,3)
+  lt$a_not_i <- round(lt$a_not_i, 3)
   lt$d_not_i <- lt$l_not_i * (1-lt$p_not_i)
-  lt$L_not_i <- lt$n * lt$l_not_i - lt$n * (1 - lt$a_not_i) * lt$d_not_i
+  lt$L_not_i <- lt$n * lt$l_not_i - (lt$n - lt$a_not_i) * lt$d_not_i
   lt[nrow(lt),]$L_not_i <- lt[nrow(lt),]$l_not_i * lt[nrow(lt),]$a_not_i
   lt$T_not_i <- rev(cumsum(rev(lt$L_not_i)))
   lt$ex_without_i <- round(lt$T_not_i / lt$l_not_i, 2)

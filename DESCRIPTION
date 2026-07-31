@@ -12,7 +12,6 @@ Description: Implements life tables, fertility and mortality indicators,
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Imports: 
     dplyr,
     forecast,
@@ -35,3 +34,4 @@ URL: https://vadvu.github.io/demor/,
     https://github.com/vadvu/demor
 BugReports: https://github.com/vadvu/demor/issues
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.0.0

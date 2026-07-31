@@ -14,6 +14,15 @@
 #' \deqn{\Delta_{\omega} = l_{\omega}^2(e_{\omega}^2 - e_{\omega}^1)}
 #' where \eqn{\Delta_x} is an absolute contribution of age \eqn{x} to difference in \eqn{e_0} between the second and the first population. \eqn{e_x^i, l_x^i} are life table functions for population \eqn{i}. \eqn{\omega} is the last age group. Note, \eqn{e_0^2 - e_0^1 = \sum_{x}^{\omega}\Delta_x}
 #'
+#' The three methods are mathematically equivalent in continuous time, but their
+#' discrete approximations are not. `"andreev"` and `"arriaga"` are exact by construction: their
+#' age contributions always add up to \eqn{e_0^2 - e_0^1}. `"pollard"` discretises an integral,
+#' \eqn{\sum_x (Q_x^1 - Q_x^2) w_x} with \eqn{Q_x = -\ln(l_{x+n}/l_x)} and
+#' \eqn{w_x = \frac{1}{2}(l_x^2 e_x^1 / l_0^2 + l_x^1 e_x^2 / l_0^1)}, so its contributions only
+#' approximate that difference. The approximation is reasonable for single-year age intervals
+#' (error of a few percent) and poor for abridged (five-year) life tables, where it can be off by
+#' more than 10\%. So, my suggestion is to use `"andreev"` or `"arriaga"` for abridged data.
+#'
 #' @seealso [mdecomp()] for age and cause decomposition
 #' @references
 #' 1. Arriaga, E. E. (1984). Measuring and explaining the change in life expectancies. *Demography*, *21*, 83-96.
@@ -84,7 +93,8 @@ decomp <- function(mx1, mx2, sex = "m", age, method = "andreev", ax1 = NULL, ax2
       ex1 = lt1[, "ex"],
       ex2 = lt2[, "ex"]
     )
-    comp$wx <- 0.5 * ( cumprod(1 - lt2[,"qx"]) * lt1[,"ex"] + cumprod(1 - lt1[,"qx"]) * lt2[,"ex"])
+    comp$wx <- 0.5 * ( (lt2[,"lx"] / lt2[1,"lx"]) * lt1[,"ex"] +
+                         (lt1[,"lx"] / lt1[1,"lx"]) * lt2[,"ex"] )
     Qx1 <- -log(dplyr::lead(lt1[,"lx"]) / lt1[,"lx"])
     Qx2 <- -log(dplyr::lead(lt2[,"lx"]) / lt2[,"lx"])
     Qx1[length(Qx1)] = Qx2[length(Qx1)] = 0

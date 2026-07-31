@@ -30,13 +30,27 @@
 #'   \item `bx_method = "rotate"` for the rotational variant (see Li et al., 2013).
 #' }
 #'
+#' With `bx_method = "rotate"`, `b_x` is rotated towards an ultimate age pattern \eqn{b_u(x)} once
+#' life expectancy passes 80 years, the rotation being complete at \eqn{e_0^u = 102} years:
+#' \deqn{w(t) = \frac{e_0(t) - 80}{e_0^u - 80}, \ \ \ w_s(t) = \left\{ 0.5 \left[ 1 + \sin\left( \frac{\pi}{2}(2w(t) - 1) \right) \right] \right\}^{p}}
+#' \deqn{B(x,t) = \begin{cases} b_x, & e_0(t) < 80 \\ (1 - w_s(t))b_x + w_s(t)b_u(x), & 80 \le e_0(t) < e_0^u \\ b_u(x), & e_0^u \le e_0(t) \end{cases}}
+#' with \eqn{p = 0.5} as in Li et al. (2013). Following that paper, life expectancy is first
+#' projected with the standard Lee-Carter model, and \eqn{K(t)} is then re-fitted so that
+#' \eqn{\log[m(x,t)] = a_x + B(x,t)K(t)} reproduces exactly that life expectancy. The rotation
+#' therefore changes the projected age pattern of mortality, not the projected \eqn{e_0}: the
+#' `ex0` component of the output is identical for `"classic"` and `"rotate"`, and the difference
+#' shows up only in `mx`. Note that Li et al. (2013) trigger the rotation with two-sex combined life
+#' expectancy, while `leecart()` models one population at a time and therefore uses its own
+#' \eqn{e_0}. The `kt` component of the output remains the Lee-Carter \eqn{k_t} that the time
+#' series model was fitted to, not the re-fitted \eqn{K(t)}.
+#'
 #' The \strong{`ktadj`} argument allows to control how `k_t` is calculated.
 #' \itemize{
 #'   \item `ktadj = "none"` for no adjustment.
 #'   \item `ktadj = "Dmin"` for minimizing the deviance of predicted/actual annual deaths (as proposed in the original Lee-Carter paper). This method requires data on the age-specific number of deaths (`Dx` column in the data) and the age-specific population (`N` column in the data).
 #'   \item `ktadj = "e0min"` for minimizing the deviance of predicted/actual life expectancy (as proposed in Lee & Miller, 2001).
 #'   \item `ktadj = "poisson"` for minimizing the deviance from a Poisson model, where the dependent variable is the age-specific annual number of deaths (as proposed in Booth et al., 2002). This method requires data on the age-specific number of deaths (`Dx` column in the data) and the age-specific population (`N` column in the data).
-#'   \item `ktadj = "edaggermin"` for minimizing the deviance of predicted/actual edagger (see [edagger()]) as proposed in Rabbi & Mazzuco, 2021.
+#'   \item `ktadj = "edaggermin"` for minimizing the deviance of predicted/actual e-dagger (see [edagger()]) as proposed in Rabbi & Mazzuco, 2021.
 #' }
 #'
 #' @references
@@ -77,14 +91,24 @@ leecart <- function(data, n = 10, alpha = 0.05, model = "RWwD", ax_method = "cla
   }else{
     data <- data %>% arrange(year, age)
   }
-  if(sum(data$mx == 0)>0){
-    warning("0 are in mx vector, linear interpolation is done")
-    mxtoextr <- which(data$mx == 0)
-    for(j in mxtoextr){
-      data1 <- data[data$year == data[j,]$year,]
-      lh <- data1[c(j-1, j+1),]$mx
-      data[j,]$mx <- mean(lh)
-      data[j,]$mx <- ifelse(is.na(data[j,]$mx), 1e-5, data[j,]$mx)
+  if(any(data$mx == 0 | is.na(data$mx))){
+    warning("0 are in mx vector, log-linear interpolation over age is done")
+    for(y in unique(data$year)){
+      rows <- which(data$year == y)
+      mxy <- data$mx[rows]
+      gaps <- which(mxy == 0 | is.na(mxy))
+      if(length(gaps) == 0){
+        next
+      }
+      if(length(gaps) == length(mxy)){
+        data$mx[rows] <- 1e-5
+        next
+      }
+      mxy[gaps] <- NA
+      mxy <- exp(stats::approx(x = seq_along(mxy), y = log(mxy),
+                               xout = seq_along(mxy), rule = 2)$y)
+      mxy[!is.finite(mxy) | mxy <= 0] <- 1e-5
+      data$mx[rows] <- mxy
     }
   }
 
@@ -184,20 +208,49 @@ leecart <- function(data, n = 10, alpha = 0.05, model = "RWwD", ax_method = "cla
     Nx <- data %>% select(age, year, N) %>% pivot_wider(names_from = year, values_from = N) %>% select(-age) %>% as.matrix()
     kpois <- kt
     for(t in 1:ncol(Mx)){
-      kpois[t] <- stats::coef(stats::glm(round(Dx[,t]) ~ -1 + stats::offset(log(Nx[,t]) + ax) + bx, family = stats::poisson(link = "log")))[1]
+      kpois[t] <- stats::coef(stats::glm(round(Dx[,t]) ~ -1 + bx,
+                                         offset = log(Nx[,t]) + ax,
+                                         family = stats::poisson(link = "log")))[["bx"]]
     }
     kt <- kpois
   } else if (ktadj == "edaggermin"){
 
-    edag <- apply(exp(Mx + ax), 2, FUN = function(x) edagger(age = unique(data$age), mx = x)[1])
+    edag <- apply(exp(Mx + ax), 2, FUN = function(x) edagger(age = unique(data$age), mx = x, ...)[1])
 
-    fedag <- function(k, ax, bx, edag, ...){
-      mx.hat <- exp(ax + bx * k)
-      (edag - edagger(age = unique(data$age), mx = mx.hat, ...)[1])^2
-    }
+    # e-dagger is a U-shaped function of kt, so the target value is generally
+    # attained twice. The adjustment is meant to be a small correction to the
+    # SVD kt, so walk outwards from kt[t] in small steps and solve at the first
+    # sign change found - i.e. at the root nearest to kt[t] - instead of
+    # minimising the squared deviance over a wide interval, which lands on
+    # whichever branch happens to be closer to the global minimum.
     kedag <- kt
+    step <- 0.5
+    maxbr <- 20
     for(t in 1:ncol(Mx)){
-      kedag[t] <- stats::optimise(f = fedag, interval = c(kt[t]-50, kt[t]+50), ax = ax, bx = bx, edag = edag[t], tol = 1e-6)$minimum
+      fedag <- function(k) edag[t] - edagger(age = unique(data$age), mx = exp(ax + bx * k), ...)[1]
+      lo <- hi <- kt[t]
+      f.lo <- f.hi <- fedag(kt[t])
+      root <- if(f.lo == 0) kt[t] else NA_real_
+      while(is.na(root) && hi - kt[t] < maxbr){
+        f.lo.new <- fedag(lo - step)
+        if(f.lo.new * f.lo <= 0){
+          root <- stats::uniroot(fedag, interval = c(lo - step, lo), tol = 1e-8)$root
+          break
+        }
+        f.hi.new <- fedag(hi + step)
+        if(f.hi.new * f.hi <= 0){
+          root <- stats::uniroot(fedag, interval = c(hi, hi + step), tol = 1e-8)$root
+          break
+        }
+        lo <- lo - step; f.lo <- f.lo.new
+        hi <- hi + step; f.hi <- f.hi.new
+      }
+      if(is.na(root)){
+        warning("`ktadj = 'edaggermin'`: observed edagger for period ", t,
+                " is not attainable within kt +- ", maxbr, ", kt is left unadjusted")
+        root <- kt[t]
+      }
+      kedag[t] <- root
     }
     kt <- kedag
   } else if (ktadj != "none"){
@@ -233,68 +286,74 @@ leecart <- function(data, n = 10, alpha = 0.05, model = "RWwD", ax_method = "cla
 
 
   if(bx_method == "rotate"){
+
+    # Ultimate age pattern of mortality decline, b_u(x): the mean of bx over
+    # ages 15-64 for every age up to 64, and bx(x) * mean / bx(65) above it,
+    # rescaled to sum to 1 (Li et al., 2013, Fig. 3).
     bx2 = bx
     bx.m = mean(bx2[unique(data$age) %in% 15:64])
     bxu = ifelse(unique(data$age) <=64, bx.m, NA)
     bxu[is.na(bxu)] <- bx2[which(is.na(bxu))] * bx.m /  bx2[which(is.na(bxu))][1]
     bxu = bxu / sum(bxu)
 
-    wt0.hat = (e0.hat - 80)/(102 - e0.hat)
-    wt.hat = sqrt( 0.5 * ( 1 + sin( 0.5*pi*(2*wt0.hat - 1) ) ) )
-
-    wt0.for = (e0.for - 80)/(102 - e0.for)
-    wt.for = sqrt( 0.5 * ( 1 + sin( 0.5*pi*(2*wt0.for - 1) ) ) )
-
-    wt0.low = (e0.low - 80)/(102 - e0.low)
-    wt.low = sqrt( 0.5 * ( 1 + sin( 0.5*pi*(2*wt0.low - 1) ) ) )
-
-    wt0.high = (e0.high - 80)/(102 - e0.high)
-    wt.high = sqrt( 0.5 * ( 1 + sin( 0.5*pi*(2*wt0.high - 1) ) ) )
-
-    for(t in 1:length(kt)){
-      if(e0.hat[t] < 80){
-        bxi = bx
-      }else if(e0.hat[t] >= 80 & e0.hat[t] < 102){
-        bxi = (1-wt.hat[t]) * bx + wt.hat[t] * bxu
-      }else if(e0.hat[t] >= 102){
-        bxi = bxu
+    # Rotation weight, Li et al. (2013, eq. 2). The linear weight runs from 0
+    # at e0 = 80 to 1 at e0 = e0u = 102, hence the constant denominator; the
+    # smooth weight raises it to the power p, with p = 0.5 as in the paper.
+    e0u <- 102
+    e0start <- 80
+    p <- 0.5
+    wsm <- function(e0v){
+      w <- (e0v - e0start)/(e0u - e0start)
+      (0.5 * (1 + sin(0.5*pi*(2*w - 1))))^p
+    }
+    # B(x,t), Li et al. (2013, eq. 3)
+    Bx <- function(e0v){
+      if(e0v < e0start){
+        return(bx)
       }
-      mx.hat[,t] <- exp(ax + bxi %o% kt[t])
+      if(e0v >= e0u){
+        return(bxu)
+      }
+      w <- wsm(e0v)
+      (1 - w) * bx + w * bxu
+    }
+    # Li et al. (2013, eq. 4): life expectancy is projected with the standard
+    # Lee-Carter model first, then K(t) is re-fitted so that the rotated age
+    # pattern B(x,t) reproduces exactly that life expectancy. The rotation
+    # therefore changes the age pattern of mortality, not the projected e0.
+    # e0 is monotonically decreasing in K, so the root is unique.
+    refitK <- function(e0target, bxi, k0){
+      if(isTRUE(all.equal(bxi, bx))){
+        return(k0)
+      }
+      g <- function(k) e0target - LT(age = unique(data$age), mx = exp(ax + bxi * k), ...)[1,"ex"]
+      out <- tryCatch(
+        stats::uniroot(g, interval = c(k0 - 20, k0 + 20), extendInt = "yes", tol = 1e-8)$root,
+        error = function(e) NA_real_
+      )
+      if(is.na(out)){
+        warning("`bx_method = 'rotate'`: K(t) could not be re-fitted for one period, ",
+                "kt is used as is and life expectancy is not preserved there")
+        out <- k0
+      }
+      out
     }
 
-    for(t in 1:n){
-      if(e0.for[t] < 80){
-        bxi = bx
-      }else if(e0.for[t] >= 80 & e0.for[t] < 102){
-        bxi = (1-wt.for[t]) * bx + wt.for[t] * bxu
-      }else if(e0.for[t] >= 102){
-        bxi = bxu
-      }
-      mx.for[[t]] <- exp(ax + bxi %o% kt.for[t,1])
-
-      if(e0.low[t] < 80){
-        bxi = bx
-      }else if(e0.low[t] >= 80 & e0.low[t] < 102){
-        bxi = (1-wt.low[t]) * bx + wt.low[t] * bxu
-      }else if(e0.low[t] >= 102){
-        bxi = bxu
-      }
-      mx.low[[t]] <- exp(ax + bxi %o% kt.for[t,3])
-
-      if(e0.high[t] < 80){
-        bxi = bx
-      }else if(e0.high[t] >= 80 & e0.high[t] < 102){
-        bxi = (1-wt.high[t]) * bx + wt.high[t] * bxu
-      }else if(e0.high[t] >= 102){
-        bxi = bxu
-      }
-      mx.high[[t]] <- exp(ax + bxi %o% kt.for[t,2])
+    rotate1 <- function(e0target, k0){
+      bxi <- Bx(e0target)
+      exp(ax + bxi %o% refitK(e0target, bxi, k0))
     }
 
-    e0.hat <- apply(mx.hat, 2, FUN = function(x) LT(age = unique(data$age), mx = x, ...)[1,"ex"])
-    e0.for <- sapply(mx.for, FUN = function(x) LT(age = unique(data$age), mx = x, ...)[1,"ex"])
-    e0.low <- sapply(mx.low, FUN = function(x) LT(age = unique(data$age), mx = x, ...)[1,"ex"])
-    e0.high <- sapply(mx.high, FUN = function(x) LT(age = unique(data$age), mx = x, ...)[1,"ex"])
+    for(t in seq_along(kt)){
+      mx.hat[,t] <- rotate1(e0.hat[t], kt[t])
+    }
+    for(t in seq_len(n)){
+      mx.for[[t]]  <- rotate1(e0.for[t],  kt.for[t,1])
+      mx.low[[t]]  <- rotate1(e0.low[t],  kt.for[t,3])
+      mx.high[[t]] <- rotate1(e0.high[t], kt.for[t,2])
+    }
+    # e0.hat / e0.for / e0.low / e0.high are preserved by construction and are
+    # deliberately not recomputed here.
   }
 
   ##### Merging

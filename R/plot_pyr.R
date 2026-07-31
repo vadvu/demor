@@ -50,14 +50,9 @@ plot_pyr <- function(popm, popf, popm2 = NULL, popf2 = NULL, age, prc = FALSE, s
   }
 
   if(un.intervals){
-    if(length(unique(diff(age))) > 1){
-      ux <- unique(diff(age))
-      agegroup <- ux[which.max(tabulate(match(diff(age), ux)))]
-      newage <- seq(0, max(age), agegroup)
-      newage0 <- newage
-      newage0[1] = newage0[2] - 1
-      pyr$age <- demor::ages(x = age, groups = newage0, char = FALSE)
-      pyr[which(pyr[,"age"] == newage0[1]), "age"] <- newage[1]
+    uni <- .unify_ages(age)
+    if(!is.null(uni)){
+      pyr$age <- rep(uni$map, 2)
       pyr <- stats::aggregate(data = pyr, cbind(pop, pop2) ~ sex + age, FUN = sum)
     }
   }

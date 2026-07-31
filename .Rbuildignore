@@ -33,3 +33,4 @@
 ^vignettes/articles$
 ^vignettes/articles/
 ^logo\.png$
+^\.claude$

@@ -46,32 +46,26 @@ yll <- function(Dx, type = c("yll", "yll.p", "yll.r", "asyr"), age.int = 5, Dx_a
   ndx = length(Dx)
   ndx_o = ndx
   if(is.null(standard)){
+    if(age.int %notin% c(1,5)){
+      stop("Age interval (age.int) should be 1 or 5 when the built-in standard is used")
+    }
     sle <- demor::sle_stand
+    sle <- sle[sle$stand == age.int, ]$ex
   } else {
-    sle <- standard %>% mutate(stand = 1) %>% arrange(age)
+    if(!all(c("age", "ex") %in% colnames(standard))){
+      stop("`standard` should have columns `age` and `ex`")
+    }
+    sle <- standard[order(standard$age), ]$ex
   }
 
-
-  if(age.int %notin% c(1,5)){
-    stop("Age interval (age.int) should be 1 or 5")
-  }
-
-  if(age.int == 5){
-    sle = sle[sle$stand==5,]$ex
-    if(ndx != 19){
-      excess = sum(Dx[length(sle):ndx])
-      Dx <- Dx[1:length(sle)]
-      ndx = length(Dx)
-      Dx[ndx] = excess
-    }
-  }else{
-    sle = sle[sle$stand==1,]$ex
-    if(ndx > length(sle)){
-      excess = sum(Dx[length(sle):ndx])
-      Dx <- Dx[1:length(sle)]
-      ndx = length(Dx)
-      Dx[ndx] <- excess
-    }
+  if(ndx > length(sle)){
+    excess = sum(Dx[length(sle):ndx])
+    Dx <- Dx[1:length(sle)]
+    ndx = length(Dx)
+    Dx[ndx] = excess
+  }else if(ndx < length(sle)){
+    warning("Dx has fewer age groups than the standard life expectancy; ",
+            "its last group is treated as a closed one, not as an open-ended interval")
   }
 
   if(type == "yll"){
