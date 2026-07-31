@@ -22,3 +22,8 @@ Useful links:
 
 **Maintainer**: Vadim Ustyuzhanin <vadim.v.ustyuzhanin@gmail.com>
 ([ORCID](https://orcid.org/0000-0003-3800-1108))
+
+Authors:
+
+- Vadim Ustyuzhanin <vadim.v.ustyuzhanin@gmail.com>
+  ([ORCID](https://orcid.org/0000-0003-3800-1108))

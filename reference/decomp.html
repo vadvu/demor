@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">demor</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.12</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,7 +29,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Age decomposition of mortality: single decrement process</h1>
-      <small class="dont-index">Source: <a href="https://github.com/vadvu/demor/blob/v1.0.11/R/decomp.R" class="external-link"><code>R/decomp.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/vadvu/demor/blob/main/R/decomp.R" class="external-link"><code>R/decomp.R</code></a></small>
       <div class="d-none name"><code>decomp.Rd</code></div>
     </div>
 
@@ -88,6 +88,14 @@ intermediate life-table quantities used in the decomposition.</p>
 $$\Delta_x = l_x^2(e_x^2 - e_x^1) - l_{x+n}^2(e_{x+n}^2 - e_{x+n}^1), \ \ \ x \neq \omega$$
 $$\Delta_{\omega} = l_{\omega}^2(e_{\omega}^2 - e_{\omega}^1)$$
 where \(\Delta_x\) is an absolute contribution of age \(x\) to difference in \(e_0\) between the second and the first population. \(e_x^i, l_x^i\) are life table functions for population \(i\). \(\omega\) is the last age group. Note, \(e_0^2 - e_0^1 = \sum_{x}^{\omega}\Delta_x\)</p>
+<p>The three methods are mathematically equivalent in continuous time, but their
+discrete approximations are not. <code>"andreev"</code> and <code>"arriaga"</code> are exact by construction: their
+age contributions always add up to \(e_0^2 - e_0^1\). <code>"pollard"</code> discretises an integral,
+\(\sum_x (Q_x^1 - Q_x^2) w_x\) with \(Q_x = -\ln(l_{x+n}/l_x)\) and
+\(w_x = \frac{1}{2}(l_x^2 e_x^1 / l_0^2 + l_x^1 e_x^2 / l_0^1)\), so its contributions only
+approximate that difference. The approximation is reasonable for single-year age intervals
+(error of a few percent) and poor for abridged (five-year) life tables, where it can be off by
+more than 10\<!-- %. So, my suggestion is to use \code{"andreev"} or \code{"arriaga"} for abridged data. --></p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -119,7 +127,7 @@ where \(\Delta_x\) is an absolute contribution of age \(x\) to difference in \(e
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

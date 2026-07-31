@@ -52,7 +52,7 @@ mx_causes <- list(
 )
 MLT(age = asdtex$age, mx = mx_causes)[1:3, c("age", "mx", "qx_neoplasms", "ex_no_neoplasms")]
 #>      age      mx qx_neoplasms ex_no_neoplasms
-#> [1,]   0 0.00762      0.00003           84.29
-#> [2,]   1 0.00035      0.00012           83.93
-#> [3,]   5 0.00017      0.00015           80.03
+#> [1,]   0 0.00762      0.00003           78.25
+#> [2,]   1 0.00035      0.00012           77.84
+#> [3,]   5 0.00017      0.00015           73.94
 ```

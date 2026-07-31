@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">demor</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.11</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.12</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,7 +29,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Lee-Carter model</h1>
-      <small class="dont-index">Source: <a href="https://github.com/vadvu/demor/blob/v1.0.11/R/leecarter.R" class="external-link"><code>R/leecarter.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/vadvu/demor/blob/main/R/leecarter.R" class="external-link"><code>R/leecarter.R</code></a></small>
       <div class="d-none name"><code>leecart.Rd</code></div>
     </div>
 
@@ -115,11 +115,24 @@ age-specific mortality rates and confidence intervals.</p>
 <li><p><code>ax_method = "last_smooth"</code> uses data for the last year with smoothing (see Ševčíková et al., 2016, p. 288).</p></li>
 </ul><p>The <strong><code>bx_method</code></strong> argument allows to control how <code>b_x</code> is calculated.</p><ul><li><p><code>bx_method = "classic"</code> for the original method.</p></li>
 <li><p><code>bx_method = "rotate"</code> for the rotational variant (see Li et al., 2013).</p></li>
-</ul><p>The <strong><code>ktadj</code></strong> argument allows to control how <code>k_t</code> is calculated.</p><ul><li><p><code>ktadj = "none"</code> for no adjustment.</p></li>
+</ul><p>With <code>bx_method = "rotate"</code>, <code>b_x</code> is rotated towards an ultimate age pattern \(b_u(x)\) once
+life expectancy passes 80 years, the rotation being complete at \(e_0^u = 102\) years:
+$$w(t) = \frac{e_0(t) - 80}{e_0^u - 80}, \ \ \ w_s(t) = \left\{ 0.5 \left[ 1 + \sin\left( \frac{\pi}{2}(2w(t) - 1) \right) \right] \right\}^{p}$$
+$$B(x,t) = \begin{cases} b_x, &amp; e_0(t) &lt; 80 \\ (1 - w_s(t))b_x + w_s(t)b_u(x), &amp; 80 \le e_0(t) &lt; e_0^u \\ b_u(x), &amp; e_0^u \le e_0(t) \end{cases}$$
+with \(p = 0.5\) as in Li et al. (2013). Following that paper, life expectancy is first
+projected with the standard Lee-Carter model, and \(K(t)\) is then re-fitted so that
+\(\log[m(x,t)] = a_x + B(x,t)K(t)\) reproduces exactly that life expectancy. The rotation
+therefore changes the projected age pattern of mortality, not the projected \(e_0\): the
+<code>ex0</code> component of the output is identical for <code>"classic"</code> and <code>"rotate"</code>, and the difference
+shows up only in <code>mx</code>. Note that Li et al. (2013) trigger the rotation with two-sex combined life
+expectancy, while <code>leecart()</code> models one population at a time and therefore uses its own
+\(e_0\). The <code>kt</code> component of the output remains the Lee-Carter \(k_t\) that the time
+series model was fitted to, not the re-fitted \(K(t)\).</p>
+<p>The <strong><code>ktadj</code></strong> argument allows to control how <code>k_t</code> is calculated.</p><ul><li><p><code>ktadj = "none"</code> for no adjustment.</p></li>
 <li><p><code>ktadj = "Dmin"</code> for minimizing the deviance of predicted/actual annual deaths (as proposed in the original Lee-Carter paper). This method requires data on the age-specific number of deaths (<code>Dx</code> column in the data) and the age-specific population (<code>N</code> column in the data).</p></li>
 <li><p><code>ktadj = "e0min"</code> for minimizing the deviance of predicted/actual life expectancy (as proposed in Lee &amp; Miller, 2001).</p></li>
 <li><p><code>ktadj = "poisson"</code> for minimizing the deviance from a Poisson model, where the dependent variable is the age-specific annual number of deaths (as proposed in Booth et al., 2002). This method requires data on the age-specific number of deaths (<code>Dx</code> column in the data) and the age-specific population (<code>N</code> column in the data).</p></li>
-<li><p><code>ktadj = "edaggermin"</code> for minimizing the deviance of predicted/actual edagger (see <code><a href="edagger.html">edagger()</a></code>) as proposed in Rabbi &amp; Mazzuco, 2021.</p></li>
+<li><p><code>ktadj = "edaggermin"</code> for minimizing the deviance of predicted/actual e-dagger (see <code><a href="edagger.html">edagger()</a></code>) as proposed in Rabbi &amp; Mazzuco, 2021.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -157,7 +170,7 @@ age-specific mortality rates and confidence intervals.</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer></div>

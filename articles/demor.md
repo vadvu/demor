@@ -108,7 +108,7 @@ LT(
   mx = rus2010$mx #age specific mortality rates (mx)
   )
 #>       age      mx    ax      qx      lx      dx      Lx       Tx    ex
-#>  [1,]   0 0.00882 0.132 0.00876 1.00000 0.00876 0.99885 63.04122 63.04
+#>  [1,]   0 0.00882 0.132 0.00876 1.00000 0.00876 0.99240 63.03477 63.03
 #>  [2,]   1 0.00060 2.000 0.00241 0.99124 0.00239 3.96019 62.04238 62.59
 #>  [3,]   5 0.00036 2.500 0.00177 0.98885 0.00175 4.93988 58.08218 58.74
 #>  [4,]  10 0.00039 2.500 0.00193 0.98710 0.00191 4.93072 53.14231 53.84
@@ -210,7 +210,7 @@ res = gini(age = 0:100, mx = mx, sex = "f")
 res$Gini
 #> $G0
 #>        ex 
-#> 0.1295455 
+#> 0.1295636 
 #> 
 #> $G0_abs
 #>      ex 
@@ -269,7 +269,7 @@ mx <- dbm.1[dbm.1$code==1100 & dbm.1$territory=="t" & dbm.1$sex=="f" & dbm.1$yea
 res = edagger(age = 0:100, mx = mx, sex = "f")
 res[c(1, 26, 51, 76)]
 #>         0        25        50        75 
-#> 12.720722 10.969612  9.138518  5.204342
+#> 12.720645 10.969612  9.138518  5.204342
 ```
 
 Hence, $`e_0^{\dagger}`$ for Russian female population in 1995 is 12.72.
@@ -407,7 +407,7 @@ dec <- decomp(mx1 = rus2000$mx,
               method = "andreev")
 head(dec)
 #>   age   ex1   ex2     lx2  dex ex12  ex12_prc
-#> 1   0 58.99 63.04 1.00000 4.05 0.54 13.235294
+#> 1   0 58.98 63.03 1.00000 4.05 0.54 13.235294
 #> 2   1 59.04 62.59 0.99124 3.55 0.11  2.696078
 #> 3   5 55.29 58.74 0.98885 3.45 0.07  1.715686
 #> 4  10 50.45 53.84 0.98710 3.39 0.05  1.225490
@@ -479,14 +479,14 @@ decm <- mdecomp(mx1 = mx1,
               )
 head(decm)
 #>   age ex12     neoplasms  circulatory   respiratory     digestive   accident
-#> 1   0 0.13  0.0009474709 7.090137e-03  0.0042212672  7.167768e-03 0.02282901
+#> 1   0 0.12  0.0008745885 6.544742e-03  0.0038965543  6.616401e-03 0.02107294
 #> 2   1 0.03 -0.0025030458 5.483996e-04  0.0020247182  6.245908e-04 0.03637029
 #> 3   5 0.02 -0.0016468368 8.262058e-05 -0.0001300012  9.929857e-05 0.02178479
 #> 4  10 0.01 -0.0014084238 4.993427e-04 -0.0002451017  8.338450e-05 0.01117647
 #> 5  15 0.13 -0.0032690840 2.657675e-03  0.0005053688 -2.052103e-04 0.13796276
 #> 6  20 0.17 -0.0009648903 2.773336e-03 -0.0016773417 -8.983808e-04 0.18353643
 #>           other
-#> 1  0.0877443429
+#> 1  0.0809947781
 #> 2 -0.0070649563
 #> 3 -0.0001898743
 #> 4 -0.0001056675
@@ -529,19 +529,19 @@ age = unique(mdecompex$age)
 mlt.res = MLT(age, mx)
 head(mlt.res)
 #>      age      mx    ax      qx      lx      dx      Lx       Tx    ex
-#> [1,]   0 0.00762 0.134 0.00757 1.00000 0.00757 0.99899 74.65476 74.65
+#> [1,]   0 0.00762 0.134 0.00757 1.00000 0.00757 0.99345 74.64923 74.65
 #> [2,]   1 0.00035 2.000 0.00141 0.99243 0.00140 3.96693 73.65578 74.22
 #> [3,]   5 0.00017 2.500 0.00084 0.99103 0.00083 4.95310 69.68885 70.32
 #> [4,]  10 0.00023 2.500 0.00115 0.99021 0.00114 4.94818 64.73574 65.38
 #> [5,]  15 0.00094 2.500 0.00469 0.98907 0.00464 4.93373 59.78756 60.45
 #> [6,]  20 0.00141 2.500 0.00702 0.98443 0.00691 4.90486 54.85384 55.72
 #>      qx_neoplasms dx_neoplasms lx_neoplasms ex_no_neoplasms
-#> [1,]      0.00003      0.00003      0.24395           84.29
-#> [2,]      0.00012      0.00012      0.24392           83.93
-#> [3,]      0.00015      0.00015      0.24380           80.03
-#> [4,]      0.00015      0.00015      0.24365           75.08
-#> [5,]      0.00021      0.00021      0.24350           70.14
-#> [6,]      0.00030      0.00030      0.24329           65.40
+#> [1,]      0.00003      0.00003      0.24395           78.25
+#> [2,]      0.00012      0.00012      0.24392           77.84
+#> [3,]      0.00015      0.00015      0.24380           73.94
+#> [4,]      0.00015      0.00015      0.24365           68.99
+#> [5,]      0.00021      0.00021      0.24350           64.05
+#> [6,]      0.00030      0.00030      0.24329           59.33
 ```
 
 From this table one can calculate, for ex.,
@@ -578,12 +578,12 @@ asdt_neoplasm <- asdt(age = asdtex$age,
 
 head(asdt_neoplasm[,c("age", "ex", "ex_without_i")])
 #>   age    ex ex_without_i
-#> 1   0 74.65        84.29
-#> 2   1 74.22        83.93
-#> 3   5 70.32        80.03
-#> 4  10 65.38        75.08
-#> 5  15 60.45        70.14
-#> 6  20 55.72        65.40
+#> 1   0 74.65        78.25
+#> 2   1 74.22        77.84
+#> 3   5 70.32        73.94
+#> 4  10 65.38        68.99
+#> 5  15 60.45        64.05
+#> 6  20 55.72        59.33
 ```
 
 One can plot the results using
@@ -913,7 +913,7 @@ grid:
 
 ``` r
 
-head(predict(approximation_2010, age = 15:49, interval = TRUE))
+predict(approximation_2010, age = 15:49, interval = TRUE) %>% head()
 #>   age    fx.model          se    prc.low    prc.high
 #> 1  15 0.006609564 0.001252739 0.00415424 0.009064888
 #> 2  16 0.013363049 0.001463134 0.01049536 0.016230739
@@ -940,7 +940,7 @@ ggplot(data = data, aes(x = age))+
   theme_linedraw()
 ```
 
-![](demor_files/figure-html/unnamed-chunk-34-1.png)
+![](demor_files/figure-html/unnamed-chunk-35-1.png)
 
 Lets now do the same procedure but with Hadwiger function:
 
@@ -957,7 +957,7 @@ ggplot(data = data, aes(x = age))+
   theme_linedraw()
 ```
 
-![](demor_files/figure-html/unnamed-chunk-35-1.png)
+![](demor_files/figure-html/unnamed-chunk-36-1.png)
 
 Lets now do the same procedure but with Brass function:
 
@@ -974,7 +974,7 @@ ggplot(data = data, aes(x = age))+
   theme_linedraw()
 ```
 
-![](demor_files/figure-html/unnamed-chunk-36-1.png)
+![](demor_files/figure-html/unnamed-chunk-37-1.png)
 
 Lets now do the same procedure but with Beta function:
 
@@ -991,7 +991,7 @@ ggplot(data = data, aes(x = age))+
   theme_linedraw()
 ```
 
-![](demor_files/figure-html/unnamed-chunk-37-1.png)
+![](demor_files/figure-html/unnamed-chunk-38-1.png)
 
 ## Projections
 
@@ -1023,11 +1023,11 @@ leecart_forecast <- leecart(data = dbm.1[dbm.1$code==1100 &
 
 leecart_forecast$ex0 %>% filter(year >= 2018)
 #>        year e0.obs e0.hat conf.low conf.high
-#> x.2018 2018  67.93  68.23       NA        NA
-#> x.2019 2019  68.50  68.88    68.88     68.88
+#> x.2018 2018  67.93  68.22       NA        NA
+#> x.2019 2019  68.49  68.87    68.87     68.87
 #> y.1    2020     NA  69.35    68.65     70.05
-#> y.2    2021     NA  69.83    68.84     70.82
-#> y.3    2022     NA  70.31    69.10     71.52
+#> y.2    2021     NA  69.83    68.84     70.81
+#> y.3    2022     NA  70.30    69.09     71.52
 ```
 
 One can plot the results using
@@ -1060,12 +1060,12 @@ leecart_forecast$ex0 %>%
   labs(x="Year", y = "Male's LE at birth", colour = "Data:")
 ```
 
-![](demor_files/figure-html/unnamed-chunk-40-1.png)
+![](demor_files/figure-html/unnamed-chunk-41-1.png)
 
 The comparison between different methods of Lee-Carter model adjustment
 is presented below.
 
-![](demor_files/figure-html/unnamed-chunk-41-1.png)
+![](demor_files/figure-html/unnamed-chunk-42-1.png)
 
 ### Leslie matrix & Cohort-component model
 
@@ -1089,7 +1089,7 @@ les <- leslie(mx = mx, fx = fx, age.mx = 0:100, age.fx = 15:55, fin = F)
 les[1:5, 1:5]
 #>           [,1]      [,2]      [,3]      [,4] [,5]
 #> [1,] 0.0000000 0.0000000 0.0000000 0.0000000    0
-#> [2,] 0.9964981 0.0000000 0.0000000 0.0000000    0
+#> [2,] 0.9992475 0.0000000 0.0000000 0.0000000    0
 #> [3,] 0.0000000 0.9996486 0.0000000 0.0000000    0
 #> [4,] 0.0000000 0.0000000 0.9997589 0.0000000    0
 #> [5,] 0.0000000 0.0000000 0.0000000 0.9998292    0
@@ -1123,7 +1123,7 @@ E <- solve(diag(nrow(M))-M)
 ex = t(E) %*% rep(1, nrow(E))
 head(ex)
 #>          [,1]
-#> [1,] 77.89959
+#> [1,] 78.11176
 #> [2,] 77.16983
 #> [3,] 76.19661
 #> [4,] 75.21474
@@ -1141,7 +1141,7 @@ by assuming that it is $`T_x/T_{x-1}`$ and then the $`e_x`$ from life
 table and Leslie matrix will be identical (in `leslie` one can write
 `fin = TRUE` to get this; by default, it is `FALSE` as in this example).
 
-![](demor_files/figure-html/unnamed-chunk-44-1.png)
+![](demor_files/figure-html/unnamed-chunk-45-1.png)
 
 Also from $`\pmb L`$ one can compute stable population properties:
 stable age distribution, asymptotic growth rate, etc. For more details,
@@ -1163,7 +1163,7 @@ names(lesanal)
 ```
 
 The graph below compares observable and stable age distributions from
-`summary(les)` ![](demor_files/figure-html/unnamed-chunk-46-1.png)
+`summary(les)` ![](demor_files/figure-html/unnamed-chunk-47-1.png)
 
 Finally, one of the most important implications of Leslie matrix is the
 demographic projection in a concise and efficient matrix form.
@@ -1205,14 +1205,14 @@ colnames(Nt) <- 2022:2100
 
 head(Nt)[,1:10]
 #>     2022     2023     2024     2025     2026     2027     2028     2029
-#> 0 644191 615840.8 597083.2 580145.6 565349.8 552982.4 543233.6 536141.3
-#> 1 675909 641935.1 613684.2 594992.3 578114.0 563370.0 551045.9 541331.2
-#> 2 696760 675671.5 641709.5 613468.5 594783.2 577910.9 563172.0 550852.3
-#> 3 736044 696592.0 675508.6 641554.8 613320.7 594639.8 577771.6 563036.2
-#> 4 786765 735918.3 696473.1 675393.2 641445.3 613215.9 594538.2 577672.9
-#> 5 856488 786646.4 735807.4 696368.1 675291.4 641348.6 613123.5 594448.6
+#> 0 644191 614146.3 595440.3 578549.4 563794.2 551460.9 541738.9 534666.1
+#> 1 675909 643706.3 613684.2 594992.3 578114.0 563370.0 551045.9 541331.2
+#> 2 696760 675671.5 643480.1 613468.5 594783.2 577910.9 563172.0 550852.3
+#> 3 736044 696592.0 675508.6 643324.9 613320.7 594639.8 577771.6 563036.2
+#> 4 786765 735918.3 696473.1 675393.2 643215.1 613215.9 594538.2 577672.9
+#> 5 856488 786646.4 735807.4 696368.1 675291.4 643118.1 613123.5 594448.6
 #>       2030     2031
-#> 0 531753.9 530166.4
+#> 0 530290.8 528707.6
 #> 1 534263.8 529891.7
 #> 2 541141.0 534076.0
 #> 3 550719.5 541010.5
@@ -1230,7 +1230,7 @@ plot(2022:2100, colSums(Nt)/1e6, type = "l",
      xlab = "year", ylab = "Female Population (mln)")
 ```
 
-![](demor_files/figure-html/unnamed-chunk-48-1.png)
+![](demor_files/figure-html/unnamed-chunk-49-1.png)
 
 ``` r
 
@@ -1253,7 +1253,7 @@ Nt %>%
   labs(x = "age", y = "Age structure (%)", color = "Year:", linetype = "")
 ```
 
-![](demor_files/figure-html/unnamed-chunk-49-1.png)
+![](demor_files/figure-html/unnamed-chunk-50-1.png)
 
 ## Other functions
 
@@ -1274,7 +1274,7 @@ plot_pyr(
   age = dbm[dbm$year==2022 & dbm$code==1100 & dbm$territory=="t" & dbm$sex=="f",]$age)
 ```
 
-![](demor_files/figure-html/unnamed-chunk-50-1.png)
+![](demor_files/figure-html/unnamed-chunk-51-1.png)
 
 Also one can redesigned plot using
 [ggplot2](https://github.com/tidyverse/ggplot2) commands. Also one can
@@ -1302,7 +1302,7 @@ plot +
   theme_minimal()
 ```
 
-![](demor_files/figure-html/unnamed-chunk-51-1.png)
+![](demor_files/figure-html/unnamed-chunk-52-1.png)
 
 ### Median age
 
