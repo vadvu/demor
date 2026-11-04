@@ -20,6 +20,8 @@
   e-dagger
 - [`fert.approx()`](https://vadvu.github.io/demor/reference/fert.approx.md)
   : Fertility models for ASFR approximation
+- [`fertcast()`](https://vadvu.github.io/demor/reference/fertcast.md) :
+  Cohort fertility forecast by limited extrapolation
 - [`get_rosbris()`](https://vadvu.github.io/demor/reference/get_rosbris.md)
   : Download RosBris Data
 - [`gini()`](https://vadvu.github.io/demor/reference/gini.md) : Gini

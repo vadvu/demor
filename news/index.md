@@ -1,5 +1,14 @@
 # Changelog
 
+## demor 1.0.13
+
+1.  New function
+    [`fertcast()`](https://vadvu.github.io/demor/reference/fertcast.md)
+    – extrapolation method of Myrskylä, Goldstein & Cheng (2013) with
+    simulated prediction intervals. In the comparison of 20 methods by
+    Bohk-Ewald, Li & Myrskylä (2018) this method had the highest overall
+    forecast accuracy.
+
 ## demor 1.0.12
 
 1.  [`LT()`](https://vadvu.github.io/demor/reference/LT.md): correction

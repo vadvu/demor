@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">demor</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Get started with `demor`</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/vadvu/demor/blob/v1.0.12/vignettes/articles/demor.Rmd" class="external-link"><code>vignettes/articles/demor.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/vadvu/demor/blob/main/vignettes/articles/demor.Rmd" class="external-link"><code>vignettes/articles/demor.Rmd</code></a></small>
       <div class="d-none name"><code>demor.Rmd</code></div>
     </div>
 
@@ -699,7 +699,7 @@ as standard mortality.</p>
 <span><span class="co">#&gt;  residual sum-of-squares: 0.09628</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Number of iterations to convergence: 1 </span></span>
-<span><span class="co">#&gt; Achieved convergence tolerance: 1.178e-08</span></span></code></pre></div>
+<span><span class="co">#&gt; Achieved convergence tolerance: 1.091e-07</span></span></code></pre></div>
 <p>Lets plot the modeled and observed mx.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">brass_2010</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> </span>
@@ -1060,6 +1060,105 @@ adjustment is presented below.</p>
 <p><img src="demor_files/figure-html/unnamed-chunk-42-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 <div class="section level3">
+<h3 id="cohort-fertility-forecast">Cohort fertility forecast<a class="anchor" aria-label="anchor" href="#cohort-fertility-forecast"></a>
+</h3>
+<p>Period <em>TFR</em> is distorted by the timing of childbearing, as
+was noted above. The quantity that is immune to it is <em>completed
+cohort fertility</em> (<em>CF</em>) – the average number of children
+born to women of the same birth cohort over their whole reproductive
+life. The problem is that <em>CF</em> is only known for cohorts that
+have already left the reproductive ages.</p>
+<p><code><a href="../reference/fertcast.html">fertcast()</a></code> implements the method of <span class="citation">Myrskylä et al. (<a href="#ref-myrskyla_cf">2013</a>)</span>, which lets the age-specific
+trend of the last five years continue for another five years and then
+freezes the rates. In the systematic comparison of 20 methods by <span class="citation">Bohk-Ewald et al. (<a href="#ref-bohkewald_cf">2018</a>)</span> this simple approach had the
+highest overall forecast accuracy, and it was one of only four methods
+that consistently beat the naive “freeze rates” benchmark. Note that
+parametric fertility curves from <code><a href="../reference/fert.approx.html">fert.approx()</a></code> are meant
+for smoothing and imputation rather than for forecasting - in the same
+comparison they occupied the last places.</p>
+<p>The input is period fertility in the long format with the columns
+<code>age</code>, <code>year</code> and <code>fx</code>, so the data
+from <code><a href="../reference/get_rosbris.html">get_rosbris()</a></code> can be used as is:</p>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rusf</span> <span class="op">&lt;-</span> <span class="va">dbf</span><span class="op">[</span><span class="va">dbf</span><span class="op">$</span><span class="va">code</span> <span class="op">==</span> <span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbf</span><span class="op">$</span><span class="va">territory</span> <span class="op">==</span> <span class="st">"t"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"age"</span>, <span class="st">"fx"</span><span class="op">)</span><span class="op">]</span></span>
+<span></span>
+<span><span class="va">fc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fertcast.html">fertcast</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">rusf</span>,</span>
+<span>               <span class="co"># the trend is estimated over the last 5 observations</span></span>
+<span>               trend <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>               <span class="co"># and is allowed to continue for 5 years before freezing</span></span>
+<span>               extrap <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>               nsim <span class="op">=</span> <span class="fl">1000</span></span>
+<span>               <span class="op">)</span></span></code></pre></div>
+<p>The <code>cf</code> component contains completed fertility by birth
+cohort. The column <code>obs.share</code> shows which part of it is
+already observed and <code>last.age</code> gives the oldest age observed
+for that cohort, so that cohorts resting mostly on the forecast can be
+treated with caution:</p>
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">fc</span><span class="op">$</span><span class="va">cf</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    cohort       cf conf.low conf.high last.age   obs.share</span></span>
+<span><span class="co">#&gt; 25   1998 1.459999 1.409670  1.511134       24 0.327867247</span></span>
+<span><span class="co">#&gt; 26   1999 1.434567 1.380607  1.489135       23 0.254725683</span></span>
+<span><span class="co">#&gt; 27   2000 1.401447 1.343447  1.459003       22 0.183358321</span></span>
+<span><span class="co">#&gt; 28   2001 1.386979 1.323974  1.450875       21 0.131119541</span></span>
+<span><span class="co">#&gt; 29   2002 1.375923 1.303295  1.446648       20 0.088462098</span></span>
+<span><span class="co">#&gt; 30   2003 1.362675 1.279188  1.442811       19 0.052683858</span></span>
+<span><span class="co">#&gt; 31   2004 1.349081 1.257059  1.441034       18 0.025867978</span></span>
+<span><span class="co">#&gt; 32   2005 1.336646 1.236344  1.437270       17 0.010260758</span></span>
+<span><span class="co">#&gt; 33   2006 1.326956 1.218747  1.435911       16 0.003486175</span></span>
+<span><span class="co">#&gt; 34   2007 1.320496 1.203710  1.436723       15 0.001007954</span></span></code></pre></div>
+<p>Note that a cohort appears here only if <em>all</em> of its
+reproductive ages are covered by the observed and forecasted years.
+<span class="citation"><span>“<span class="nocase">The Russian Fertility
+and Mortality database</span>”</span> (<a href="#ref-rosbris">2024</a>)</span> starts in 1989 and covers ages
+15-55, so the earliest cohort available is the one that turned 15 in
+1989, and none of the cohorts is observed over the whole reproductive
+span - for the oldest ones only the tail above age 50 is forecasted,
+which is why <code>obs.share</code> there is very close to (but not
+exactly) 1.</p>
+<p>One can plot the forecast together with the observed part:</p>
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fc</span><span class="op">$</span><span class="va">cf</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">cohort</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">conf.low</span>, ymax <span class="op">=</span> <span class="va">conf.high</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"steelblue"</span>, alpha <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">cf</span>, color <span class="op">=</span> <span class="va">obs.share</span> <span class="op">&gt;</span> <span class="fl">0.9</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme_bw</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_color_manual</span><span class="op">(</span>name <span class="op">=</span> <span class="st">""</span>, values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"darkred"</span>, <span class="st">"black"</span><span class="op">)</span>,</span>
+<span>                     labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Mostly forecasted"</span>, <span class="st">"Mostly observed"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Birth cohort"</span>, y <span class="op">=</span> <span class="st">"Completed cohort fertility"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="demor_files/figure-html/unnamed-chunk-45-1.png" class="r-plt" alt="" width="700"></p>
+<p>The contrast with the period <em>TFR</em> computed above is exactly
+the tempo effect: period <em>TFR</em> fell below 1.2 in the early 2000s,
+while completed fertility of the cohorts that were of childbearing age
+at that time stays around 1.6-1.7 – the children were postponed rather
+than forgone.</p>
+<p>The forecasted age-specific rates are in the <code>fx</code>
+component, and the fitted model – the jump-off age schedule
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>,
+the age-specific trend
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+the time index
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+and the drift
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>
+– is in <code>model</code>:</p>
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fc</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">delta</span></span>
+<span><span class="co">#&gt; [1] 1.104045</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">fc</span><span class="op">$</span><span class="va">fx</span><span class="op">[</span><span class="va">fc</span><span class="op">$</span><span class="va">fx</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="va">fc</span><span class="op">$</span><span class="va">model</span><span class="op">$</span><span class="va">joy</span> <span class="op">+</span> <span class="fl">5</span>, <span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      year age fx.obs       fx.hat     conf.low   conf.high</span></span>
+<span><span class="co">#&gt; 1559 2027  15     NA 0.0009467923 0.0006363860 0.001263424</span></span>
+<span><span class="co">#&gt; 1560 2027  16     NA 0.0015511896 0.0002368687 0.002891871</span></span>
+<span><span class="co">#&gt; 1561 2027  17     NA 0.0054902316 0.0029503412 0.008081063</span></span>
+<span><span class="co">#&gt; 1562 2027  18     NA 0.0152594154 0.0114480188 0.019147254</span></span>
+<span><span class="co">#&gt; 1563 2027  19     NA 0.0263951340 0.0189163943 0.034023869</span></span>
+<span><span class="co">#&gt; 1564 2027  20     NA 0.0355268864 0.0250497827 0.046214121</span></span></code></pre></div>
+<p>Keep in mind that the prediction intervals of this method were found
+to be too narrow by <span class="citation">Bohk-Ewald et al. (<a href="#ref-bohkewald_cf">2018</a>)</span> (as was the case for almost
+all the methods that provide them).</p>
+</div>
+<div class="section level3">
 <h3 id="leslie-matrix-cohort-component-model">Leslie matrix &amp; Cohort-component model<a class="anchor" aria-label="anchor" href="#leslie-matrix-cohort-component-model"></a>
 </h3>
 <p>Leslie matrix is a powerful tool for demographic analysis that was
@@ -1073,7 +1172,7 @@ and its tutorial <span class="citation">(<a href="#ref-demogR">Jones
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>f</mi><mi>x</mi></msub><annotation encoding="application/x-tex">f_x</annotation></semantics></math>
 that is age-specific mortality and fertility rates respectively.</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mx</span> <span class="op">&lt;-</span> <span class="va">dbm.1</span><span class="op">[</span><span class="va">dbm.1</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"f"</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2022</span>,<span class="op">]</span><span class="op">$</span><span class="va">mx</span></span>
 <span><span class="va">fx</span> <span class="op">&lt;-</span> <span class="va">dbf</span><span class="op">[</span><span class="va">dbf</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbf</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbf</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2022</span>,<span class="op">]</span><span class="op">$</span><span class="va">fx</span></span>
 <span></span>
@@ -1119,7 +1218,7 @@ is a column vector of size
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
 of 1.</p>
 <p>So, in the R it is</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">M</span> <span class="op">&lt;-</span> <span class="va">les</span></span>
 <span><span class="va">M</span><span class="op">[</span><span class="fl">1</span>,<span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span><span class="va">E</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/solve.html" class="external-link">solve</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">M</span><span class="op">)</span><span class="op">)</span><span class="op">-</span><span class="va">M</span><span class="op">)</span></span>
@@ -1146,7 +1245,7 @@ and then the
 from life table and Leslie matrix will be identical (in
 <code>leslie</code> one can write <code>fin = TRUE</code> to get this;
 by default, it is <code>FALSE</code> as in this example).</p>
-<p><img src="demor_files/figure-html/unnamed-chunk-45-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-49-1.png" class="r-plt" alt="" width="700"></p>
 <p>Also from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐋</mi><annotation encoding="application/x-tex">\pmb L</annotation></semantics></math>
 one can compute stable population properties: stable age distribution,
@@ -1159,14 +1258,14 @@ distribution (w), reproductive values (v) and growth parameters
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>):</p>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lesanal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">les</span><span class="op">)</span></span>
 <span><span class="va">stable_age</span> <span class="op">&lt;-</span> <span class="va">lesanal</span><span class="op">$</span><span class="va">w</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">lesanal</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "lambda" "r"      "w"      "v"</span></span></code></pre></div>
 <p>The graph below compares observable and stable age distributions from
 <code>summary(les)</code>
-<img src="demor_files/figure-html/unnamed-chunk-47-1.png" class="r-plt" alt="" width="700"></p>
+<img src="demor_files/figure-html/unnamed-chunk-51-1.png" class="r-plt" alt="" width="700"></p>
 <p>Finally, one of the most important implications of Leslie matrix is
 the demographic projection in a concise and efficient matrix form.
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐍</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo>+</mo><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>𝐋</mi><mo>×</mo><mi>𝐍</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">
@@ -1204,7 +1303,7 @@ default it is NULL (closed population model without external migration).
 To produce constant rates model, one need to make matrices with
 identical columns, where each row is an age-specific rate and each
 column in a period.</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">N0</span> <span class="op">&lt;-</span> <span class="va">dbm.1</span><span class="op">[</span><span class="va">dbm.1</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"f"</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">year</span> <span class="op">==</span> <span class="fl">2022</span>,<span class="op">]</span><span class="op">$</span><span class="va">N</span></span>
 <span></span>
 <span><span class="va">const.mx</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">mx</span>, each <span class="op">=</span> <span class="fl">79</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">mx</span><span class="op">)</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -1231,11 +1330,11 @@ column in a period.</p>
 <p>And two graphs below show dynamics of total female population (in
 mln) and female population age structure (in %) that converges to stable
 population age structure.</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fl">2022</span><span class="op">:</span><span class="fl">2100</span>, <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">Nt</span><span class="op">)</span><span class="op">/</span><span class="fl">1e6</span>, type <span class="op">=</span> <span class="st">"l"</span>, </span>
 <span>     xlab <span class="op">=</span> <span class="st">"year"</span>, ylab <span class="op">=</span> <span class="st">"Female Population (mln)"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-49-1.png" class="r-plt" alt="" width="700"></p>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<p><img src="demor_files/figure-html/unnamed-chunk-53-1.png" class="r-plt" alt="" width="700"></p>
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Nt</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>age <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">100</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> </span>
@@ -1253,7 +1352,7 @@ population age structure.</p>
 <span>  <span class="fu">theme_classic</span><span class="op">(</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">scale_linetype_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"longdash"</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"age"</span>, y <span class="op">=</span> <span class="st">"Age structure (%)"</span>, color <span class="op">=</span> <span class="st">"Year:"</span>, linetype <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-50-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-54-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 </div>
 <div class="section level2">
@@ -1265,18 +1364,18 @@ population age structure.</p>
 <p><code>plot_pyr</code> plots population pyramid using <a href="https://github.com/tidyverse/ggplot2" class="external-link">ggplot2</a></p>
 <p>Lets create population pyramid using midyear population from Rosbris
 mortality data. We already have data in <code>dbm</code>.</p>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="fu"><a href="../reference/plot_pyr.html">plot_pyr</a></span><span class="op">(</span></span>
 <span>  popm <span class="op">=</span> <span class="va">dbm</span><span class="op">[</span><span class="va">dbm</span><span class="op">$</span><span class="va">year</span><span class="op">==</span><span class="fl">2022</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"m"</span>,<span class="op">]</span><span class="op">$</span><span class="va">N</span>,</span>
 <span>  popf <span class="op">=</span> <span class="va">dbm</span><span class="op">[</span><span class="va">dbm</span><span class="op">$</span><span class="va">year</span><span class="op">==</span><span class="fl">2022</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"f"</span>,<span class="op">]</span><span class="op">$</span><span class="va">N</span>, </span>
 <span>  age <span class="op">=</span> <span class="va">dbm</span><span class="op">[</span><span class="va">dbm</span><span class="op">$</span><span class="va">year</span><span class="op">==</span><span class="fl">2022</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbm</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"f"</span>,<span class="op">]</span><span class="op">$</span><span class="va">age</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-51-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-55-1.png" class="r-plt" alt="" width="700"></p>
 <p>Also one can redesigned plot using <a href="https://github.com/tidyverse/ggplot2" class="external-link">ggplot2</a> commands. Also
 one can plot additional population (<code>popm2</code> and
 <code>popf2</code>) pyramid as dashed line that can be helpful for
 comparisons.</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">plot</span> <span class="op">&lt;-</span> </span>
 <span>  <span class="fu"><a href="../reference/plot_pyr.html">plot_pyr</a></span><span class="op">(</span></span>
@@ -1294,14 +1393,14 @@ comparisons.</p>
 <span>  <span class="fu">ggtitle</span><span class="op">(</span><span class="st">"Russian population in 2010"</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">scale_fill_manual</span><span class="op">(</span>labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"f"</span>, <span class="st">"m"</span><span class="op">)</span>, values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pink"</span>, <span class="st">"lightblue"</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"Gender:"</span><span class="op">)</span><span class="op">+</span></span>
 <span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="demor_files/figure-html/unnamed-chunk-52-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="demor_files/figure-html/unnamed-chunk-56-1.png" class="r-plt" alt="" width="700"></p>
 </div>
 <div class="section level3">
 <h3 id="median-age">Median age<a class="anchor" aria-label="anchor" href="#median-age"></a>
 </h3>
 <p>Also one can compute median age of some population, using vectors of
 population sizes in the age groups and that age groups.</p>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#Using 1-year age interval</span></span>
 <span><span class="fu"><a href="../reference/med.age.html">med.age</a></span><span class="op">(</span>N <span class="op">=</span> <span class="va">dbm.1</span><span class="op">[</span><span class="va">dbm.1</span><span class="op">$</span><span class="va">year</span><span class="op">==</span><span class="fl">2010</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"m"</span>,<span class="op">]</span><span class="op">$</span><span class="va">N</span>,</span>
 <span>        age <span class="op">=</span> <span class="va">dbm.1</span><span class="op">[</span><span class="va">dbm.1</span><span class="op">$</span><span class="va">year</span><span class="op">==</span><span class="fl">2010</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">code</span><span class="op">==</span><span class="fl">1100</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">territory</span><span class="op">==</span><span class="st">"t"</span> <span class="op">&amp;</span> <span class="va">dbm.1</span><span class="op">$</span><span class="va">sex</span><span class="op">==</span><span class="st">"m"</span>,<span class="op">]</span><span class="op">$</span><span class="va">age</span><span class="op">)</span></span>
@@ -1338,6 +1437,12 @@ mortality</span>.”</span> <em>Demographic Research</em> 33 (13): 363–90.
 <div id="ref-arriaga_dec" class="csl-entry">
 Arriaga, Eduardo E. 1984. <span>“Measuring and Explaining the Change in
 Life Expectancies.”</span> <em>Demography</em> 21 (1): 83–96. <a href="https://doi.org/10.2307/2061029" class="external-link">https://doi.org/10.2307/2061029</a>.
+</div>
+<div id="ref-bohkewald_cf" class="csl-entry">
+Bohk-Ewald, Christina, Peng Li, and Mikko Myrskylä. 2018.
+<span>“Forecast Accuracy Hardly Improves with Method Complexity When
+Completing Cohort Fertility.”</span> <em>Proceedings of the National
+Academy of Sciences</em> 115 (37): 9187–92.
 </div>
 <div id="ref-bongaarts_tfr1" class="csl-entry">
 Bongaarts, John, and Griffith Feeney. 1998. <span>“On the Quantum and
@@ -1380,6 +1485,12 @@ Martinez, Ramon, Patricia Soliz, Roberta Caixeta, and Pedro Ordunez.
 Premature Mortality—a Versatile and Comprehensive Measure for Monitoring
 Non-Communicable Disease Mortality.”</span> <em>International Journal of
 Epidemiology</em> 48 (4): 1367–76. <a href="https://doi.org/10.1093/ije/dyy254" class="external-link">https://doi.org/10.1093/ije/dyy254</a>.
+</div>
+<div id="ref-myrskyla_cf" class="csl-entry">
+Myrskylä, Mikko, Joshua R Goldstein, and Yen-hsin Alice Cheng. 2013.
+<span>“New Cohort Fertility Forecasts for the Developed World: Rises,
+Falls, and Reversals.”</span> <em>Population and Development Review</em>
+39 (1): 31–56.
 </div>
 <div id="ref-peristera2007modeling" class="csl-entry">
 Peristera, Paraskevi, and Anastasia Kostaki. 2007. <span>“Modeling

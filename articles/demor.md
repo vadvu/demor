@@ -634,7 +634,7 @@ brass_2010[[1]]
 #>  residual sum-of-squares: 0.09628
 #> 
 #> Number of iterations to convergence: 1 
-#> Achieved convergence tolerance: 1.178e-08
+#> Achieved convergence tolerance: 1.091e-07
 ```
 
 Lets plot the modeled and observed mx.
@@ -1067,6 +1067,118 @@ is presented below.
 
 ![](demor_files/figure-html/unnamed-chunk-42-1.png)
 
+### Cohort fertility forecast
+
+Period *TFR* is distorted by the timing of childbearing, as was noted
+above. The quantity that is immune to it is *completed cohort fertility*
+(*CF*) – the average number of children born to women of the same birth
+cohort over their whole reproductive life. The problem is that *CF* is
+only known for cohorts that have already left the reproductive ages.
+
+[`fertcast()`](https://vadvu.github.io/demor/reference/fertcast.md)
+implements the method of Myrskylä et al. ([2013](#ref-myrskyla_cf)),
+which lets the age-specific trend of the last five years continue for
+another five years and then freezes the rates. In the systematic
+comparison of 20 methods by Bohk-Ewald et al.
+([2018](#ref-bohkewald_cf)) this simple approach had the highest overall
+forecast accuracy, and it was one of only four methods that consistently
+beat the naive “freeze rates” benchmark. Note that parametric fertility
+curves from
+[`fert.approx()`](https://vadvu.github.io/demor/reference/fert.approx.md)
+are meant for smoothing and imputation rather than for forecasting - in
+the same comparison they occupied the last places.
+
+The input is period fertility in the long format with the columns `age`,
+`year` and `fx`, so the data from
+[`get_rosbris()`](https://vadvu.github.io/demor/reference/get_rosbris.md)
+can be used as is:
+
+``` r
+
+rusf <- dbf[dbf$code == 1100 & dbf$territory == "t", c("year", "age", "fx")]
+
+fc <- fertcast(data = rusf,
+               # the trend is estimated over the last 5 observations
+               trend = 5,
+               # and is allowed to continue for 5 years before freezing
+               extrap = 5,
+               nsim = 1000
+               )
+```
+
+The `cf` component contains completed fertility by birth cohort. The
+column `obs.share` shows which part of it is already observed and
+`last.age` gives the oldest age observed for that cohort, so that
+cohorts resting mostly on the forecast can be treated with caution:
+
+``` r
+
+tail(fc$cf, 10)
+#>    cohort       cf conf.low conf.high last.age   obs.share
+#> 25   1998 1.459999 1.409670  1.511134       24 0.327867247
+#> 26   1999 1.434567 1.380607  1.489135       23 0.254725683
+#> 27   2000 1.401447 1.343447  1.459003       22 0.183358321
+#> 28   2001 1.386979 1.323974  1.450875       21 0.131119541
+#> 29   2002 1.375923 1.303295  1.446648       20 0.088462098
+#> 30   2003 1.362675 1.279188  1.442811       19 0.052683858
+#> 31   2004 1.349081 1.257059  1.441034       18 0.025867978
+#> 32   2005 1.336646 1.236344  1.437270       17 0.010260758
+#> 33   2006 1.326956 1.218747  1.435911       16 0.003486175
+#> 34   2007 1.320496 1.203710  1.436723       15 0.001007954
+```
+
+Note that a cohort appears here only if *all* of its reproductive ages
+are covered by the observed and forecasted years. “The Russian Fertility
+and Mortality database” ([2024](#ref-rosbris)) starts in 1989 and covers
+ages 15-55, so the earliest cohort available is the one that turned 15
+in 1989, and none of the cohorts is observed over the whole reproductive
+span - for the oldest ones only the tail above age 50 is forecasted,
+which is why `obs.share` there is very close to (but not exactly) 1.
+
+One can plot the forecast together with the observed part:
+
+``` r
+
+fc$cf %>%
+  ggplot(aes(x = cohort)) +
+  geom_ribbon(aes(ymin = conf.low, ymax = conf.high), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = cf, color = obs.share > 0.9), linewidth = 1) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  scale_color_manual(name = "", values = c("darkred", "black"),
+                     labels = c("Mostly forecasted", "Mostly observed")) +
+  labs(x = "Birth cohort", y = "Completed cohort fertility")
+```
+
+![](demor_files/figure-html/unnamed-chunk-45-1.png)
+
+The contrast with the period *TFR* computed above is exactly the tempo
+effect: period *TFR* fell below 1.2 in the early 2000s, while completed
+fertility of the cohorts that were of childbearing age at that time
+stays around 1.6-1.7 – the children were postponed rather than forgone.
+
+The forecasted age-specific rates are in the `fx` component, and the
+fitted model – the jump-off age schedule $`A`$, the age-specific trend
+$`b`$, the time index $`K`$ and the drift $`\delta`$ – is in `model`:
+
+``` r
+
+fc$model$delta
+#> [1] 1.104045
+head(fc$fx[fc$fx$year == fc$model$joy + 5, ])
+#>      year age fx.obs       fx.hat     conf.low   conf.high
+#> 1559 2027  15     NA 0.0009467923 0.0006363860 0.001263424
+#> 1560 2027  16     NA 0.0015511896 0.0002368687 0.002891871
+#> 1561 2027  17     NA 0.0054902316 0.0029503412 0.008081063
+#> 1562 2027  18     NA 0.0152594154 0.0114480188 0.019147254
+#> 1563 2027  19     NA 0.0263951340 0.0189163943 0.034023869
+#> 1564 2027  20     NA 0.0355268864 0.0250497827 0.046214121
+```
+
+Keep in mind that the prediction intervals of this method were found to
+be too narrow by Bohk-Ewald et al. ([2018](#ref-bohkewald_cf)) (as was
+the case for almost all the methods that provide them).
+
 ### Leslie matrix & Cohort-component model
 
 Leslie matrix is a powerful tool for demographic analysis that was
@@ -1141,7 +1253,7 @@ by assuming that it is $`T_x/T_{x-1}`$ and then the $`e_x`$ from life
 table and Leslie matrix will be identical (in `leslie` one can write
 `fin = TRUE` to get this; by default, it is `FALSE` as in this example).
 
-![](demor_files/figure-html/unnamed-chunk-45-1.png)
+![](demor_files/figure-html/unnamed-chunk-49-1.png)
 
 Also from $`\pmb L`$ one can compute stable population properties:
 stable age distribution, asymptotic growth rate, etc. For more details,
@@ -1163,7 +1275,7 @@ names(lesanal)
 ```
 
 The graph below compares observable and stable age distributions from
-`summary(les)` ![](demor_files/figure-html/unnamed-chunk-47-1.png)
+`summary(les)` ![](demor_files/figure-html/unnamed-chunk-51-1.png)
 
 Finally, one of the most important implications of Leslie matrix is the
 demographic projection in a concise and efficient matrix form.
@@ -1230,7 +1342,7 @@ plot(2022:2100, colSums(Nt)/1e6, type = "l",
      xlab = "year", ylab = "Female Population (mln)")
 ```
 
-![](demor_files/figure-html/unnamed-chunk-49-1.png)
+![](demor_files/figure-html/unnamed-chunk-53-1.png)
 
 ``` r
 
@@ -1253,7 +1365,7 @@ Nt %>%
   labs(x = "age", y = "Age structure (%)", color = "Year:", linetype = "")
 ```
 
-![](demor_files/figure-html/unnamed-chunk-50-1.png)
+![](demor_files/figure-html/unnamed-chunk-54-1.png)
 
 ## Other functions
 
@@ -1274,7 +1386,7 @@ plot_pyr(
   age = dbm[dbm$year==2022 & dbm$code==1100 & dbm$territory=="t" & dbm$sex=="f",]$age)
 ```
 
-![](demor_files/figure-html/unnamed-chunk-51-1.png)
+![](demor_files/figure-html/unnamed-chunk-55-1.png)
 
 Also one can redesigned plot using
 [ggplot2](https://github.com/tidyverse/ggplot2) commands. Also one can
@@ -1302,7 +1414,7 @@ plot +
   theme_minimal()
 ```
 
-![](demor_files/figure-html/unnamed-chunk-52-1.png)
+![](demor_files/figure-html/unnamed-chunk-56-1.png)
 
 ### Median age
 
@@ -1345,6 +1457,11 @@ Arriaga, Eduardo E. 1984. “Measuring and Explaining the Change in Life
 Expectancies.” *Demography* 21 (1): 83–96.
 <https://doi.org/10.2307/2061029>.
 
+Bohk-Ewald, Christina, Peng Li, and Mikko Myrskylä. 2018. “Forecast
+Accuracy Hardly Improves with Method Complexity When Completing Cohort
+Fertility.” *Proceedings of the National Academy of Sciences* 115 (37):
+9187–92.
+
 Bongaarts, John, and Griffith Feeney. 1998. “On the Quantum and Tempo of
 Fertility.” *Population and Development Review*, 271–91.
 
@@ -1379,6 +1496,10 @@ Martinez, Ramon, Patricia Soliz, Roberta Caixeta, and Pedro Ordunez.
 Mortality—a Versatile and Comprehensive Measure for Monitoring
 Non-Communicable Disease Mortality.” *International Journal of
 Epidemiology* 48 (4): 1367–76. <https://doi.org/10.1093/ije/dyy254>.
+
+Myrskylä, Mikko, Joshua R Goldstein, and Yen-hsin Alice Cheng. 2013.
+“New Cohort Fertility Forecasts for the Developed World: Rises, Falls,
+and Reversals.” *Population and Development Review* 39 (1): 31–56.
 
 Peristera, Paraskevi, and Anastasia Kostaki. 2007. “Modeling Fertility
 in Modern Populations.” *Demographic Research* 16: 141–94.

@@ -101,7 +101,7 @@ mort.approx(mx = mx, age = age, model = "Brass", standard.mx = standard.mx)
 #>  residual sum-of-squares: 0.0001375
 #> 
 #> Number of iterations to convergence: 1 
-#> Achieved convergence tolerance: 2.517e-08
+#> Achieved convergence tolerance: 3.754e-08
 #> 
 #> $predicted
 #>   age     mx.pred
