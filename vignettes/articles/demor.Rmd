@@ -810,6 +810,59 @@ lc_plot %>%
 ```
 
 
+## Cohort fertility forecast
+
+Period *TFR* is distorted by the timing of childbearing, as was noted above. The quantity that is immune to it is *completed cohort fertility* (*CF*) -- the average number of children born to women of the same birth cohort over their whole reproductive life. The problem is that *CF* is only known for cohorts that have already left the reproductive ages.
+
+`fertcast()` implements the method of @myrskyla_cf, which lets the age-specific trend of the last five years continue for another five years and then freezes the rates. In the systematic comparison of 20 methods by @bohkewald_cf this simple approach had the highest overall forecast accuracy, and it was one of only four methods that consistently beat the naive "freeze rates" benchmark. Note that parametric fertility curves from `fert.approx()` are meant for smoothing and imputation rather than for forecasting - in the same comparison they occupied the last places.
+
+The input is period fertility in the long format with the columns `age`, `year` and `fx`, so the data from `get_rosbris()` can be used as is:
+
+```{r}
+rusf <- dbf[dbf$code == 1100 & dbf$territory == "t", c("year", "age", "fx")]
+
+fc <- fertcast(data = rusf,
+               # the trend is estimated over the last 5 observations
+               trend = 5,
+               # and is allowed to continue for 5 years before freezing
+               extrap = 5,
+               nsim = 1000
+               )
+```
+
+The `cf` component contains completed fertility by birth cohort. The column `obs.share` shows which part of it is already observed and `last.age` gives the oldest age observed for that cohort, so that cohorts resting mostly on the forecast can be treated with caution:
+
+```{r}
+tail(fc$cf, 10)
+```
+
+Note that a cohort appears here only if *all* of its reproductive ages are covered by the observed and forecasted years. @rosbris starts in 1989 and covers ages 15-55, so the earliest cohort available is the one that turned 15 in 1989, and none of the cohorts is observed over the whole reproductive span - for the oldest ones only the tail above age 50 is forecasted, which is why `obs.share` there is very close to (but not exactly) 1.
+
+One can plot the forecast together with the observed part:
+
+```{r}
+fc$cf %>%
+  ggplot(aes(x = cohort)) +
+  geom_ribbon(aes(ymin = conf.low, ymax = conf.high), fill = "steelblue", alpha = 0.3) +
+  geom_line(aes(y = cf, color = obs.share > 0.9), linewidth = 1) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  scale_color_manual(name = "", values = c("darkred", "black"),
+                     labels = c("Mostly forecasted", "Mostly observed")) +
+  labs(x = "Birth cohort", y = "Completed cohort fertility")
+```
+
+The contrast with the period *TFR* computed above is exactly the tempo effect: period *TFR* fell below 1.2 in the early 2000s, while completed fertility of the cohorts that were of childbearing age at that time stays around 1.6-1.7 -- the children were postponed rather than forgone.
+
+The forecasted age-specific rates are in the `fx` component, and the fitted model -- the jump-off age schedule $A$, the age-specific trend $b$, the time index $K$ and the drift $\delta$ -- is in `model`:
+
+```{r}
+fc$model$delta
+head(fc$fx[fc$fx$year == fc$model$joy + 5, ])
+```
+
+Keep in mind that the prediction intervals of this method were found to be too narrow by @bohkewald_cf (as was the case for almost all the methods that provide them).
+
 ## Leslie matrix & Cohort-component model
 
 Leslie matrix is a powerful tool for demographic analysis that was introduced by @Leslie. For a nice and detailed introduction to it and matrix projections in general, see @ess_demor, p. 98-122. Also see R package [`demogR`](https://CRAN.R-project.org/package=demogR) and its tutorial [@demogR] for more on "matrix methods" in demography. 

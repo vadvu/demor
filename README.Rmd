@@ -58,7 +58,7 @@ https://doi.org/10.17323/demreview.v12i4.30415
 
 If you have any comments on the `demor` (suggestions for development,
 bug fixes, etc.), please, feel free to contact me via email:
-<vvustiuzhanin@yandex.ru>
+<vadim.v.ustyuzhanin [at] gmail.com>
 
 ### Acknowledgements
 
